@@ -3,5 +3,5 @@
 // De anon/publishable key mag openbaar zijn: je gegevens zijn beschermd door inloggen + Row Level Security.
 window.HAIO_CONFIG = {
   url: "https://ilfkudwwicwofnvorflv.supabase.co/rest/v1/",   // bijv. "https://abcdefgh.supabase.co"
-  key: "sb_secret_XJAHuvwmPu6ryvvUY7HCaQ_hwATgi3c"    // de "anon public" of "publishable" key
+  key: "sb_publishable_QwWKpUYkgS4qniya3EBH7A_CAAWQJjk"    // de "anon public" of "publishable" key
 };
