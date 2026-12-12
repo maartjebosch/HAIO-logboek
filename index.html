@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haio-logboek</title>
+<meta name="theme-color" content="#5B4FD0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Haio">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+:root{
+  --bg:#F4F1EC; --surface:#FFFFFF; --sunk:#ECE7E0; --ink:#1C2230; --muted:#5E6472; --line:#DDD6CC;
+  --accent:#2D5BD8; --accent-ink:#FFFFFF; --accent-soft:#E3EAFC;
+  --t1:#2D5BD8; --t2:#C2367A; --t3:#0E8F7E; --t4:#E07A1F; --t5:#7A4FD0; --t6:#D4A20C; --t7:#3A8F3E;
+  --c1:#B4412F; --c2:#D07A2B; --c3:#B89B22; --c4:#5E8C4A; --c5:#2F7A63;
+  --focus:#8A3B6E; --focus-soft:#F1E2EC; --ok:#2F7A63; --warn:#B4412F; --hl:#FFE58A;
+  --s-open:#56666E; --s-agenda:#8A3B6E; --s-done:#2F7A63; --s-follow:#D07A2B;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#14161F; --surface:#1D202C; --sunk:#262A38; --ink:#ECEEF5; --muted:#9EA3B5; --line:#33384A;
+    --accent:#8AA8FF; --accent-ink:#14161F; --accent-soft:#25305A;
+    --t1:#8AA8FF; --t2:#F07DB4; --t3:#4FD1BE; --t4:#F6A55C; --t5:#B497FF; --t6:#F2CE50; --t7:#7FCB82;
+    --c1:#E07A68; --c2:#E6A061; --c3:#D9C25A; --c4:#8DBB77; --c5:#6CC0A3;
+    --focus:#D98FC0; --focus-soft:#3A2432; --ok:#6CC0A3; --warn:#E07A68; --hl:#6B5A12;
+    --s-open:#94A6AE; --s-agenda:#D98FC0; --s-done:#6CC0A3; --s-follow:#E6A061;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#14161F; --surface:#1D202C; --sunk:#262A38; --ink:#ECEEF5; --muted:#9EA3B5; --line:#33384A;
+  --accent:#8AA8FF; --accent-ink:#14161F; --accent-soft:#25305A;
+  --t1:#8AA8FF; --t2:#F07DB4; --t3:#4FD1BE; --t4:#F6A55C; --t5:#B497FF; --t6:#F2CE50; --t7:#7FCB82;
+  --c1:#E07A68; --c2:#E6A061; --c3:#D9C25A; --c4:#8DBB77; --c5:#6CC0A3;
+  --focus:#D98FC0; --focus-soft:#3A2432; --ok:#6CC0A3; --warn:#E07A68; --hl:#6B5A12;
+  --s-open:#94A6AE; --s-agenda:#D98FC0; --s-done:#6CC0A3; --s-follow:#E6A061;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding:0 16px 48px}
+.wrap{max-width:1080px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding:24px 0 12px}
+h1{font:700 clamp(26px,5vw,36px)/1.05 var(--display);margin:0;letter-spacing:-.01em}
+h2{font:600 20px/1.2 var(--display);margin:0 0 12px;text-wrap:balance}
+h3{font:600 16px/1.3 var(--display);margin:0}
+.next{font:500 13px/1.4 var(--mono);color:var(--muted);margin-top:6px}
+.next b{color:var(--focus);font-weight:500}
+.status{font:12px/1.4 var(--mono);color:var(--muted)}
+.gsearch{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:16px;margin-bottom:10px}
+
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:20px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-top:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{border:0;background:none;color:var(--muted);font:600 15px var(--display);padding:10px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.count{font:500 11px var(--mono);background:var(--sunk);border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.grid2.notes{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+@media (max-width:820px){.grid2,.grid2.even,.grid2.notes{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:20px;align-content:start}
+
+form.entry{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+label .hint{font-weight:400;font-size:12px}
+input[type=text],input[type=date],input[type=time],input[type=search],select,textarea{width:100%;font:15px/1.4 var(--body);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+textarea{min-height:60px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.row.tight>*{flex:0 0 auto}
+.check,.checks label{display:flex;align-items:center;gap:8px;font-weight:400;color:var(--ink);font-size:14px}
+.checks{display:flex;gap:16px;flex-wrap:wrap}
+.privacy{font-size:12px;color:var(--muted);background:var(--sunk);border-radius:6px;padding:8px 10px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale label{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font:500 13px var(--mono);color:var(--ink);background:var(--bg)}
+.scale label span{font:400 10px var(--body);color:var(--muted);text-align:center;line-height:1.1}
+.scale input:checked+label{border-color:var(--sc);box-shadow:inset 0 -4px 0 var(--sc);background:var(--surface)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:700 15px var(--body);padding:10px 16px;border-radius:6px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{font-size:13px;padding:5px 10px}
+.btn.danger{border-color:var(--warn);color:var(--warn);background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input,.toolbar select{flex:1 1 150px;width:auto}
+.list{display:grid;gap:8px}
+.empty{color:var(--muted);padding:18px 4px;text-align:center;font-size:14px}
+.pill{font:500 11px var(--mono);border-radius:99px;padding:1px 8px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.pill.focus{background:var(--focus-soft);color:var(--focus);border-color:transparent}
+.pill.open{border-color:var(--c2);color:var(--c2)}
+.pill.done{border-color:var(--ok);color:var(--ok)}
+.pill.link{border-color:var(--accent);color:var(--accent);cursor:pointer;background:none}
+mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
+
+/* kaarten */
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sc,var(--line));border-radius:8px;padding:12px 14px}
+.card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:12px/1.4 var(--mono);color:var(--muted);margin-bottom:4px}
+.card .title{font-weight:700;overflow-wrap:anywhere}
+.card .kern{margin:4px 0 0}
+.card .qv{margin:6px 0 0;padding:6px 10px;background:var(--sunk);border-radius:6px;font-size:14px}
+.card .qv::before{content:"Vraag voor leergesprek — ";color:var(--muted);font-size:12px}
+.tools{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.tools button{border:0;background:none;color:var(--muted);font-size:12px;padding:3px 6px;border-radius:4px}
+.tools button:hover{background:var(--sunk);color:var(--ink)}
+select.st{width:auto;padding:3px 6px;font-size:12px;background:var(--surface)}
+
+details.card{padding:0;overflow:hidden}
+details.card summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:12px;padding:10px 12px 10px 14px}
+details.card summary::-webkit-details-marker{display:none}
+details.card .q{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+details.card .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.conf{font:500 13px var(--mono);color:var(--sc)}
+details.card .body{padding:12px 14px 14px;display:grid;gap:10px;border-top:1px dashed var(--line)}
+details.card .body p{margin:0;font-size:14px}
+.k{font-size:12px;font-weight:700;color:var(--muted);display:block}
+
+/* notities */
+.topics{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.topic{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:8px;text-align:left}
+.topic:hover{background:var(--sunk)}
+.topic[aria-current="true"]{background:var(--surface);box-shadow:inset 3px 0 0 var(--tc,var(--accent))}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--tc,var(--muted));flex:none}
+.topic .n{margin-left:auto;color:var(--muted);font:12px var(--mono)}
+.addtopic{margin-top:12px;display:flex;gap:6px}
+.addtopic input{flex:1;min-width:0}
+.composer{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:18px}
+.composer textarea{border:0;background:transparent;font:17px/1.6 var(--serif);min-height:80px;padding:4px}
+.composer .row{border-top:1px solid var(--line);padding-top:10px;align-items:center}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tc,var(--line));border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.note .text{font:16.5px/1.6 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.day{font-size:13px;color:var(--muted);margin:16px 0 6px;font-weight:700}
+@media (max-width:820px){.topics{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px}.topic{white-space:nowrap;width:auto;border:1px solid var(--line)}}
+
+/* leergesprek */
+.agenda-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.agenda-item:last-child{border-bottom:0}
+.agenda-item .body{flex:1;min-width:0}
+.agenda-item .acts{display:flex;gap:4px;flex-wrap:wrap}
+.kapstok{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.gfield{margin-top:8px}.gfield p{margin:2px 0 0;white-space:pre-wrap}
+
+/* vandaag */
+.daynav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.daynav h2{margin:0;flex:1 1 auto}
+.dayctx{font:500 13px var(--mono);color:var(--muted);margin:-6px 0 14px}
+.dayctx b{color:var(--focus);font-weight:500}
+.todoadd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.todoadd input{flex:1 1 220px;width:auto}
+.todoadd select{flex:0 1 150px;width:auto}
+.todo{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tc,var(--line));border-radius:8px}
+.todo input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.todo .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.todo.done .t{text-decoration:line-through;color:var(--muted)}
+.todo .sub{font:12px var(--mono);color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;align-items:center}
+.progress{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden;margin:4px 0 14px}
+.progress i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.fixed{padding:10px 12px;border:1px dashed var(--focus);border-radius:8px;color:var(--focus);font-size:14px;margin-bottom:8px}
+
+/* agenda */
+.agendabox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:18px}
+.agendabox h3{margin-bottom:8px}
+.ev{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.ev:last-of-type{border-bottom:0}
+.ev .time{font:500 13px var(--mono);color:var(--muted);padding-top:1px}
+.ev .ttl{font-weight:700;overflow-wrap:anywhere}
+.ev .ttl .star{color:var(--c2)}
+.ev .nt{font-size:13px;color:var(--muted);white-space:pre-wrap}
+.ev.vast .ttl{font-weight:400;color:var(--muted)}
+.ev.nu .time{color:var(--focus);font-weight:700}
+.ev .bar{width:4px;border-radius:2px;background:var(--tc);align-self:stretch}
+.evform{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.evform .row>*{flex:1 1 100px}
+.up{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.up:last-child{border-bottom:0}
+.up .d{font:500 12px var(--mono);color:var(--muted)}
+.up .d b{display:block;color:var(--ink);font-weight:500}
+.up.imp .ttl{font-weight:700}
+
+/* kleur */
+header.top{margin:16px 0 14px;padding:22px 22px 18px;border-radius:16px;color:#fff;
+  background:linear-gradient(120deg,var(--t1) 0%,var(--t5) 45%,var(--t2) 100%);box-shadow:0 8px 24px -14px var(--t5)}
+header.top h1{color:#fff}
+header.top .next,header.top .status{color:rgba(255,255,255,.85)}
+header.top .next b{color:#fff;background:rgba(255,255,255,.18);padding:1px 6px;border-radius:5px}
+nav.tabs button{--tc:var(--accent)}
+nav.tabs button[data-tab=todo]{--tc:var(--t1)} nav.tabs button[data-tab=gesprek]{--tc:var(--t2)}
+nav.tabs button[data-tab=consult]{--tc:var(--t3)} nav.tabs button[data-tab=notes]{--tc:var(--t4)}
+nav.tabs button[data-tab=vragen]{--tc:var(--t5)} nav.tabs button[data-tab=doelen]{--tc:var(--t7)} nav.tabs button[data-tab=over]{--tc:var(--t6)}
+nav.tabs button[aria-selected="true"]{color:var(--tc);border-bottom-color:var(--tc)}
+nav.tabs button[aria-selected="true"] .count{background:var(--tc);color:#fff}
+section[data-panel=todo]{--sec:var(--t1)} section[data-panel=gesprek]{--sec:var(--t2)} section[data-panel=consult]{--sec:var(--t3)}
+section[data-panel=notes]{--sec:var(--t4)} section[data-panel=vragen]{--sec:var(--t5)} section[data-panel=doelen]{--sec:var(--t7)} section[data-panel=over]{--sec:var(--t6)}
+section[data-panel] .panel,section[data-panel] .agendabox{border-top:4px solid var(--sec)}
+section[data-panel] h2{color:var(--sec)}
+section[data-panel] .btn:not(.ghost):not(.danger){background:var(--sec);border-color:var(--sec)}
+section[data-panel] .btn.ghost{color:var(--sec);border-color:var(--sec)}
+.tile{border-top:4px solid var(--tc,var(--accent))}
+.tile:nth-child(6n+1){--tc:var(--t1)}.tile:nth-child(6n+2){--tc:var(--t2)}.tile:nth-child(6n+3){--tc:var(--t3)}
+.tile:nth-child(6n+4){--tc:var(--t4)}.tile:nth-child(6n+5){--tc:var(--t5)}.tile:nth-child(6n+6){--tc:var(--t7)}
+.tile .n{color:var(--tc)}
+.chip{font:500 11px var(--mono);border-radius:99px;padding:1px 8px;background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--tc)}
+.todo{background:color-mix(in srgb,var(--tc) 5%,var(--surface))}
+.ttime{font:500 12px var(--mono);color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);padding:1px 6px;border-radius:4px}
+.progress i{background:linear-gradient(90deg,var(--t3),var(--t7))}
+/* tijdlijn */
+.timeline{position:relative;margin-top:6px}
+.hour{position:absolute;left:0;right:0;height:46px;border-top:1px solid var(--line);cursor:pointer}
+.hour:hover{background:color-mix(in srgb,var(--t1) 6%,transparent)}
+.hour span{font:11px var(--mono);color:var(--muted);position:absolute;left:0;top:2px}
+.blk{position:absolute;border-radius:7px;padding:3px 8px;overflow:hidden;cursor:pointer;font-size:13px;line-height:1.25;
+  background:color-mix(in srgb,var(--tc) 20%,var(--surface));border-left:4px solid var(--tc);color:var(--ink);display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;z-index:1}
+.blk:hover{background:color-mix(in srgb,var(--tc) 30%,var(--surface))}
+.blk b{font-weight:700}.blk span{font:11px var(--mono);color:var(--muted)}
+.blk.todo{border-left-style:dashed;background:color-mix(in srgb,var(--tc) 10%,var(--surface))}
+.blk.done b{text-decoration:line-through;color:var(--muted)}
+.blk input{margin:1px 0 0;accent-color:var(--tc)}
+.now{position:absolute;left:50px;right:0;height:2px;background:var(--t2);z-index:2}
+.now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--t2)}
+.allday{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--tc);background:color-mix(in srgb,var(--tc) 18%,var(--surface));border-radius:7px;padding:6px 10px;margin-bottom:4px;font-weight:700;font-size:14px}
+.allday span{font:400 11px var(--mono);color:var(--muted);margin-left:6px}
+
+/* app */
+.hdr-right{display:flex;align-items:center;gap:10px}
+.gear{border:0;background:rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px}
+.gate{position:fixed;inset:0;z-index:50;background:linear-gradient(140deg,var(--t1),var(--t5) 50%,var(--t2));display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+.gate .box{background:var(--surface);color:var(--ink);border-radius:16px;padding:22px;width:100%;max-width:400px;display:grid;gap:12px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.gate h2{margin:0;color:var(--t5)}
+.gate .err{color:var(--warn);font-size:14px;min-height:1em}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(10,12,20,.45);display:flex;justify-content:flex-end}
+.sheet .box{background:var(--bg);width:100%;max-width:420px;height:100%;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;align-content:start}
+.sheet .panel{border-top:4px solid var(--t5)}
+
+/* overzicht */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.tile .n{font:700 28px/1 var(--display);font-variant-numeric:tabular-nums}
+.tile .l{font-size:13px;color:var(--muted);margin-top:4px}
+.weeks{display:flex;align-items:flex-end;gap:6px;height:100px;margin-top:10px}
+.weeks .w{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.weeks .bar{width:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:3px 3px 0 0;overflow:hidden}
+.weeks .bar i{display:block;width:100%}
+.weeks .w span{font:10px var(--mono);color:var(--muted)}
+.weeks .w b{font:500 11px var(--mono)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:500 12px var(--mono);color:var(--muted)}
+td.num{font-family:var(--mono);white-space:nowrap}
+.confbar{display:flex;align-items:center;gap:8px;min-width:120px}
+.confbar .track{flex:1;background:var(--sunk);border-radius:4px;height:8px}
+.confbar i{display:block;height:8px;border-radius:4px;background:var(--sc)}
+.prio{display:grid;gap:10px}
+.prio .item{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+
+/* doelen */
+.goal{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.goal.done{opacity:.65}
+.goal ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.goal li{display:flex;gap:8px;align-items:flex-start}
+.goal li label{display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--ink);font-size:14px}
+.goal li.checked label{text-decoration:line-through;color:var(--muted)}
+.goals{display:grid;gap:12px}
+.ai{border:1px dashed var(--accent);border-radius:10px;padding:16px;background:var(--accent-soft);display:grid;gap:12px}
+.sugg{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:6px}
+.sugg p{margin:0;font-size:14px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.section-head h2{margin:0}
+
+/* zoeken */
+.hit{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.hit:hover{border-color:var(--accent)}
+.hit .meta{font:12px var(--mono);color:var(--muted);display:flex;gap:8px;margin-bottom:2px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Haio-logboek</h1>
+      <div class="next" id="next"></div>
+    </div>
+    <div class="hdr-right"><div class="status" id="status">Laden…</div><button class="gear" id="gearBtn" aria-label="Instellingen">⚙︎</button></div>
+  </header>
+  <input type="search" class="gsearch" id="gsearch" placeholder="Zoek in agenda, to-do's, consulten, notities, leervragen, gesprekken en leerdoelen…" aria-label="Overal zoeken">
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="todo" aria-selected="true">Vandaag &amp; planning<span class="count" id="c-todo">0</span></button>
+    <button role="tab" data-tab="gesprek" aria-selected="false">Leergesprek<span class="count" id="c-agenda">0</span></button>
+    <button role="tab" data-tab="consult" aria-selected="false">Consulten<span class="count" id="c-consult">0</span></button>
+    <button role="tab" data-tab="notes" aria-selected="false">Notities<span class="count" id="c-notes">0</span></button>
+    <button role="tab" data-tab="vragen" aria-selected="false">Leervragen<span class="count" id="c-vragen">0</span></button>
+    <button role="tab" data-tab="doelen" aria-selected="false">Leerdoelen<span class="count" id="c-doelen">0</span></button>
+    <button role="tab" data-tab="over" aria-selected="false">Overzicht</button>
+  </nav>
+
+  <!-- ZOEKRESULTATEN -->
+  <section id="view-search" hidden>
+    <h2 id="searchHead">Resultaten</h2>
+    <div class="list" id="searchList"></div>
+  </section>
+
+  <!-- LEERGESPREK -->
+  <section data-panel="todo">
+    <div class="grid2">
+      <div>
+        <div class="daynav">
+          <h2 id="dayTitle">Vandaag</h2>
+          <button class="btn ghost small" id="dPrev" aria-label="Vorige dag">←</button>
+          <button class="btn ghost small" id="dToday">Vandaag</button>
+          <button class="btn ghost small" id="dNext" aria-label="Volgende dag">→</button>
+        </div>
+        <div class="dayctx" id="dayCtx"></div>
+        <div class="agendabox">
+          <div class="section-head" style="margin-bottom:6px"><h3>Dagplanning</h3><span class="row tight" style="gap:6px"><button class="btn ghost small" id="copyPrev" title="Neem de blokken van dezelfde dag vorige week over">Kopieer vorige week</button><button class="btn small" id="evToggle">+ Blok</button></span></div>
+          <div id="allDay"></div>
+          <div class="timeline" id="timeline"></div>
+          <p class="status" style="margin:8px 0 0">Klik op een leeg uur om een blok te plannen. Klik op een blok om het te bewerken.</p>
+          <div id="evList" hidden></div>
+          <form class="evform" id="evForm" hidden autocomplete="off">
+            <input type="hidden" id="e-id">
+            <label>Wat<input type="text" id="e-title" required placeholder="bijv. studeren NHG, hardlopen, afspraak, leergesprek"></label>
+            <div class="row">
+              <label>Datum<input type="date" id="e-date" required></label>
+              <label>Van<input type="time" id="e-start"></label>
+              <label>Tot<input type="time" id="e-end"></label>
+            </div>
+            <div class="row">
+              <label>Categorie<select id="e-cat"></select></label>
+              <label>Herhalen<select id="e-rep"><option value="0">Niet</option><option value="4">Wekelijks, 4 weken</option><option value="8">Wekelijks, 8 weken</option><option value="12">Wekelijks, 12 weken</option></select></label>
+            </div>
+            <label>Notitie <span class="hint">optioneel: locatie, voorbereiding</span><textarea id="e-note" style="min-height:44px"></textarea></label>
+            <label class="check"><input type="checkbox" id="e-imp"> Belangrijk (komt bovenaan in "Komende 14 dagen")</label>
+            <div class="row tight"><button class="btn small" type="submit" id="e-save">Opslaan</button><button class="btn ghost small" type="button" id="e-cancel">Annuleer</button><button class="btn danger small" type="button" id="e-del" hidden>Verwijderen</button></div>
+          </form>
+        </div>
+        <h3 style="margin:0 0 8px">To-do</h3>
+        <form class="todoadd" id="todoForm" autocomplete="off">
+          <input type="text" id="t-text" placeholder="Nieuwe to-do…" aria-label="Nieuwe to-do">
+          <input type="time" id="t-time" aria-label="Tijd (optioneel)" title="Tijd (optioneel) — dan komt hij in je dagplanning" style="flex:0 1 110px;width:auto">
+          <select id="t-cat" aria-label="Categorie"></select>
+          <button class="btn" type="submit">+</button>
+        </form>
+        <div class="progress"><i id="dayProg" style="width:0"></i></div>
+        <div id="fixedItems"></div>
+        <div class="list" id="todoList"></div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Komende 14 dagen</h3>
+          <div id="upcoming"></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Open van eerder</h3>
+          <div class="list" id="overdue"></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Snel toevoegen</h3>
+          <div class="list" id="quick"></div>
+          <p class="status" style="margin:10px 0 0">Open leervragen, uitzoekpunten uit consulten en leerdoel-acties. Eén klik zet ze op deze dag.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="gesprek" hidden>
+    <div class="grid2">
+      <div class="stack">
+        <div class="panel">
+          <h2 id="agendaTitle">Agenda</h2>
+          <div id="agenda"></div>
+          <p class="status" style="margin:10px 0 0">Kies maximaal 3 punten. Kandidaten komen uit je leervragen en onzekere consulten.</p>
+        </div>
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Kapstok voor agendapunten</h3>
+          <ol class="kapstok">
+            <li>Casus waar ik aan twijfelde</li>
+            <li>Buiten mijn comfortzone (acuut / interne)</li>
+            <li>Consulttijd: 20 → 15 minuten</li>
+            <li>Zelfvertrouwen: waar voelde ik me zeker, waar niet?</li>
+            <li>Klaar voor november?</li>
+          </ol>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h2>Verslag van het gesprek</h2>
+          <form class="entry" id="gesForm">
+            <label>Datum<input type="date" id="g-date"></label>
+            <label>Besproken <span class="hint">leeg = de agendapunten</span><textarea id="g-bespr"></textarea></label>
+            <label>Advies / feedback<textarea id="g-advies"></textarea></label>
+            <label>Mijn actie<textarea id="g-actie"></textarea></label>
+            <label class="check"><input type="checkbox" id="g-mkvraag"> Actie ook als leervraag "Opvolgen" zetten</label>
+            <button class="btn" type="submit">Verslag opslaan</button>
+          </form>
+          <p class="status" style="margin:10px 0 0">Opslaan zet de agendapunten op "Besproken". Datum en tijd van het gesprek plan je zelf in "Vandaag &amp; planning".</p>
+        </div>
+        <div>
+          <h2>Eerdere gesprekken</h2>
+          <div class="list" id="gesprekken"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSULTEN -->
+  <section data-panel="consult" hidden>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Nieuw leermoment</h2>
+        <form class="entry" id="consultForm" autocomplete="off">
+          <div class="privacy">Geen herleidbare patiëntgegevens (naam, geboortedatum, BSN, adres). Schrijf "vrouw 60-70 jr" in plaats van details.</div>
+          <div class="row">
+            <label>Datum<input type="date" id="c-date" required></label>
+            <label>Type<select id="c-type"><option>Consult</option><option>Telefonisch</option><option>Visite</option><option>Dienst/spoed</option><option>Terugkomdag</option></select></label>
+          </div>
+          <label>Domein<select id="c-domain" required></select></label>
+          <label>Onderwerp <span class="hint">klacht / diagnose / vraag</span><input type="text" id="c-topic" required placeholder="bijv. pijn op de borst, man 50-60 jr"></label>
+          <label>Wat was lastig / wat wist ik niet?<textarea id="c-q"></textarea></label>
+          <label>Uitzoeken in <span class="hint">NHG, FK, Acute Boekje…</span><input type="text" id="c-src"></label>
+          <div><label style="margin-bottom:6px">Zekerheid tijdens consult</label><div class="scale" id="c-conf"></div></div>
+          <div class="checks">
+            <label><input type="checkbox" id="c-over"> Uitgelopen (&gt;20 min)</label>
+            <label><input type="checkbox" id="c-sup"> Overlegd met opleider</label>
+            <label><input type="checkbox" id="c-lg"> Naar leergesprek</label>
+          </div>
+          <button class="btn" type="submit">Opslaan</button>
+        </form>
+      </div>
+      <div>
+        <div class="toolbar">
+          <input type="search" id="cq" placeholder="Zoeken…" aria-label="Zoeken">
+          <select id="cq-domain" aria-label="Domein"><option value="">Alle domeinen</option></select>
+          <select id="cq-status" aria-label="Status"><option value="">Alles</option><option value="open">Open</option><option value="done">Uitgezocht</option></select>
+        </div>
+        <div class="list" id="consultList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTITIES -->
+  <section data-panel="notes" hidden>
+    <div class="grid2 notes">
+      <aside>
+        <ul class="topics" id="topics"></ul>
+        <form class="addtopic" id="topicForm"><input type="text" id="newTopic" placeholder="Nieuw onderwerp" maxlength="40" aria-label="Nieuw onderwerp"><button class="btn small" type="submit">+</button></form>
+      </aside>
+      <div>
+        <div class="composer">
+          <textarea id="draft" placeholder="Typ een notitie…"></textarea>
+          <div class="row tight">
+            <select id="draftTopic" aria-label="Onderwerp" style="max-width:60%"></select>
+            <button class="btn small" id="noteSave">Opslaan</button>
+            <span class="status" style="margin-left:auto">Ctrl/⌘ + Enter</span>
+          </div>
+        </div>
+        <div class="section-head"><h2 id="notesHead">Alle notities</h2><span class="tools" id="topicTools"></span></div>
+        <div id="noteList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEERVRAGEN -->
+  <section data-panel="vragen" hidden>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Nieuwe leervraag</h2>
+        <form class="entry" id="vraagForm">
+          <label>Onderwerp<input type="text" id="v-topic" required></label>
+          <div class="row">
+            <label>Datum<input type="date" id="v-date"></label>
+            <label>Domein<select id="v-domain"></select></label>
+          </div>
+          <label>Kernpunt / wat ik leerde<textarea id="v-kern"></textarea></label>
+          <label>Vraag voor leergesprek<textarea id="v-vraag"></textarea></label>
+          <label class="check"><input type="checkbox" id="v-agenda"> Op de agenda van het volgende leergesprek</label>
+          <button class="btn" type="submit">Opslaan</button>
+        </form>
+      </div>
+      <div>
+        <div class="toolbar">
+          <input type="search" id="vq" placeholder="Zoeken…" aria-label="Zoeken">
+          <select id="vq-domain" aria-label="Domein"><option value="">Alle domeinen</option></select>
+          <select id="vq-status" aria-label="Status"><option value="">Alle statussen</option></select>
+        </div>
+        <div class="list" id="vraagList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEERDOELEN -->
+  <section data-panel="doelen" hidden>
+    <div class="grid2 even">
+      <div>
+        <div class="section-head"><h2>Mijn leerdoelen</h2><button class="btn ghost small" id="copyPop">Kopieer voor POP</button></div>
+        <div class="goals" id="goals"></div>
+      </div>
+      <div class="stack">
+        <div class="ai" id="aiBox">
+          <h3>Leerdoelen laten voorstellen</h3>
+          <p class="status" style="margin:0">Claude leest je open consulten en leervragen en stelt SMART-leerdoelen voor op basis van NHG, FK en het Acute Boekje.</p>
+          <button class="btn" id="aiBtn">Stel leerdoelen voor</button>
+          <div class="list" id="aiOut"></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-bottom:10px">Zelf een leerdoel toevoegen</h3>
+          <form class="entry" id="goalForm" autocomplete="off">
+            <label>Titel<input type="text" id="d-title" required></label>
+            <label>Domein<select id="d-domain"></select></label>
+            <label>SMART-formulering<textarea id="d-smart" placeholder="Over 6 weken kan ik… zoals gemeten door…"></textarea></label>
+            <label>Acties <span class="hint">één per regel</span><textarea id="d-actions"></textarea></label>
+            <label>Evalueren op<input type="date" id="d-date"></label>
+            <button class="btn" type="submit">Leerdoel opslaan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERZICHT -->
+  <section data-panel="over" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2 even">
+      <div class="panel">
+        <h2>Kandidaat-leerdoelen</h2>
+        <p class="status" style="margin:0 0 12px">Prioriteit = aantal (consulten + leervragen) × onzekerheid. Focusdomeinen wegen 1,5×.</p>
+        <div class="prio" id="prio"></div>
+      </div>
+      <div class="panel">
+        <h2>Per week</h2>
+        <div class="weeks" id="weeks"></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>consulten</span><span><i style="background:var(--focus)"></i>leervragen</span><span><i style="background:var(--c4)"></i>notities</span></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <h2>Per domein</h2>
+      <div class="tablewrap"><table id="domTable"></table></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="gate" id="gate" hidden>
+  <div class="box" id="gateCfg" hidden>
+    <h2>Koppel je database</h2>
+    <p class="status" style="margin:0">Eenmalig. Vul je Supabase-gegevens in (Project Settings → API). Heb je config.js op GitHub ingevuld, dan zie je dit scherm niet.</p>
+    <label>Project URL<input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off"></label>
+    <label>Anon / publishable key<input type="text" id="cfgKey" autocomplete="off" autocapitalize="off"></label>
+    <div class="err" id="cfgErr"></div>
+    <button class="btn" id="cfgSave">Opslaan</button>
+  </div>
+  <div class="box" id="gateLogin" hidden>
+    <h2>Haio-logboek</h2>
+    <p class="status" style="margin:0">Log in om je logboek te synchroniseren tussen je apparaten.</p>
+    <label>E-mail<input type="text" id="lgEmail" inputmode="email" autocomplete="username" autocapitalize="off"></label>
+    <label>Wachtwoord<input type="password" id="lgPw" autocomplete="current-password" style="width:100%;font:15px var(--body);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px"></label>
+    <div class="err" id="lgErr"></div>
+    <button class="btn" id="lgIn">Inloggen</button>
+    <button class="btn ghost" id="lgUp">Account aanmaken</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="box">
+    <div class="section-head" style="margin:0"><h2 style="margin:0">Instellingen</h2><button class="btn ghost small" id="sheetClose">Sluiten</button></div>
+    <div class="panel">
+      <h3>Account</h3>
+      <p class="status" id="acctInfo" style="margin:6px 0 10px"></p>
+      <button class="btn ghost small" id="logout">Uitloggen</button>
+    </div>
+    <div class="panel">
+      <h3>Back-up</h3>
+      <p class="status" style="margin:6px 0 10px">Importeer je oude gegevens (haio-backup.json) of maak een back-up.</p>
+      <div class="row tight">
+        <label class="btn small" style="display:inline-block;color:var(--accent-ink)">Importeer bestand<input type="file" id="impFile" accept=".json,application/json" hidden></label>
+        <button class="btn ghost small" id="expBtn">Exporteer back-up</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Op je beginscherm</h3>
+      <p class="status" style="margin:6px 0 0">iPhone: open in Safari → Deel-knop → "Zet op beginscherm".<br>Laptop (Chrome/Edge): installatie-icoon rechts in de adresbalk.</p>
+    </div>
+    <div class="panel">
+      <h3>Koppeling</h3>
+      <p class="status" style="margin:6px 0 10px" id="cfgInfo"></p>
+      <button class="btn danger small" id="cfgReset">Koppeling wissen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const DOMAINS=[
+  ["acuut","Acuut / spoed",1],["cardio","Hart & vaten",1],["long","Luchtwegen",1],["mdl","Maag-darm-lever",1],
+  ["endo","Endocrien / metabool",1],["bloed","Bloed / hematologie",1],["nier","Nier & urinewegen",1],["infect","Infecties",1],
+  ["beweg","Bewegingsapparaat",0],["huid","Huid",0],["kno","KNO",0],["oog","Oog",0],["neuro","Neurologie",0],
+  ["psych","Psychisch",0],["kind","Kind & jeugd",0],["vrouw","Vrouw / zwangerschap",0],["man","Man / seksualiteit",0],
+  ["ouder","Ouderen / palliatief",0],["farma","Medicatie / farmaco",0],["comm","Communicatie / praktijkvoering",0],["overig","Overig",0]];
+const DMAP=Object.fromEntries(DOMAINS.map(d=>[d[0],{label:d[1],focus:!!d[2]}]));
+const dl=k=>DMAP[k]?.label||"Overig";
+const STATUSES=[["open","Open","--s-open"],["agenda","Op agenda","--s-agenda"],["besproken","Besproken","--s-done"],["opvolgen","Opvolgen","--s-follow"]];
+const st=k=>STATUSES.find(s=>s[0]===k)||STATUSES[0];
+const CONF=[[1,"geen idee"],[2,"onzeker"],[3,"redelijk"],[4,"zeker"],[5,"routine"]];
+const confColor=c=>`var(--c${Math.max(1,Math.min(5,Math.round(c)||3))})`;
+const TCOLORS=["#23607A","#B5552F","#4E7D3A","#7A4E8C","#B08A1E","#2F7F78","#A33E5C","#5A6B7D"];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const fmt=s=>s?new Date(s+"T12:00:00").toLocaleDateString("nl-NL",{weekday:"short",day:"numeric",month:"short"}):"";
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function hl(text,q){const s=esc(text);if(!q)return s;const t=q.split(/\s+/).filter(Boolean).map(x=>esc(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return t.length?s.replace(new RegExp(`(${t.join("|")})`,"gi"),"<mark>$1</mark>"):s}
+function sure(btn){if(!btn)return false;if(btn.dataset.armed)return true;btn.dataset.armed="1";const old=btn.textContent;btn.textContent="Zeker?";btn.style.color="var(--warn)";btn.style.fontWeight="700";
+  setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=old;btn.style.color="";btn.style.fontWeight=""}},3000);return false}
+let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),1800)}
+
+let items=[],store=null,sample=null,tab="todo",todoDay=null,noteFilter="all",editingNote=null;
+const K=k=>items.filter(x=>x.kind===k);
+const byDate=(a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0);
+const topics=()=>(items.find(x=>x.id==="meta-topics")?.list)||[];
+const topicById=id=>topics().find(t=>t.id===id);
+
+/* ---------- opslag ---------- */
+function localStore(){ /* niet meer gebruikt */
+  const KEY="haiolog:v1";let cb=()=>{};
+  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+  const write=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}cb(a)};
+  return{subscribe(f){cb=f;f(read())},
+    async add(d){const id=d.kind+"-"+rid();write([...read(),{...d,id}]);return id},
+    async set(id,d){const a=read().filter(x=>x.id!==id);a.push({...d,id});write(a)},
+    async update(id,d){write(read().map(x=>x.id===id?{...x,...d}:x))},
+    async remove(id){write(read().filter(x=>x.id!==id))}};
+}
+function dbStore(db,uid){
+  const col=db.collection("data/users/"+uid);
+  return{subscribe(f){col.onSnapshot(s=>f(s.docs.map(d=>({...d.data(),id:d.id}))),()=>setStatus("Verbinding verbroken — herlaad de pagina"))},
+    async add(d){const id=d.kind+"-"+rid();await col.doc(id).set(d);return id},
+    async set(id,d){await col.doc(id).set(d)},
+    async update(id,d){await col.doc(id).update(d)},
+    async remove(id){await col.doc(id).delete()}};
+}
+function setStatus(t){$("#status").textContent=t}
+async function safe(fn,ok){if(!store){toast("Opslag laadt nog");return}try{const r=await fn();if(ok)toast(ok);return r}catch(e){toast(e&&e.code==="quota_exceeded"?"Opslag vol":"Opslaan mislukt — probeer opnieuw")}}
+
+/* ---------- volgend leergesprek (uit eigen agenda) ---------- */
+function nextLG(){return K("event").filter(x=>x.cat==="leergesprek"&&x.date>=today()).sort((a,b)=>(a.date+(a.start||"")).localeCompare(b.date+(b.start||"")))[0]}
+function renderNext(){
+  const x=nextLG();
+  if(!x){$("#next").innerHTML="Geen leergesprek gepland · zet er een in je dagplanning (categorie Leergesprek)";$("#agendaTitle").textContent="Agenda leergesprek";return}
+  const days=Math.round((new Date(x.date+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5),tm=x.start?" "+x.start:"";
+  $("#next").innerHTML="Volgend leergesprek: "+(days===0?`<b>vandaag${tm}</b>`:days===1?`<b>morgen${tm}</b>`:`<b>${new Date(x.date+"T12:00:00").toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})}${tm}</b> · over ${days} dagen`);
+  $("#agendaTitle").textContent="Agenda "+new Date(x.date+"T12:00:00").toLocaleDateString("nl-NL",{day:"numeric",month:"long"});
+  if(!$("#g-date").value)$("#g-date").value=x.date;
+}
+
+/* ---------- koppelingen ---------- */
+async function toAgenda(src){
+  // src: {kind, id}
+  const linked=K("vraag").find(v=>v.source&&v.source.id===src.id);
+  if(linked){await safe(()=>store.update(linked.id,{status:"agenda"}),"Op de agenda");return}
+  const x=items.find(i=>i.id===src.id);if(!x)return;
+  let d;
+  if(x.kind==="consult")d={topic:x.topic,domain:x.domain,kern:x.learned||"",vraag:x.q||"",date:x.date};
+  else if(x.kind==="note"){const lines=x.text.split("\n");d={topic:lines[0].slice(0,120),kern:lines.slice(1).join("\n").trim(),vraag:"",domain:"overig",date:iso(x.created)}}
+  else return;
+  await safe(()=>store.add({kind:"vraag",...d,status:"agenda",source:{kind:x.kind,id:x.id},created:Date.now()}),"Op de agenda gezet");
+}
+function linkedVraag(id){return K("vraag").find(v=>v.source&&v.source.id===id)}
+function goTo(t,id){showTab(t);if(!id)return;setTimeout(()=>{const el=document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(el){if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView({behavior:"smooth",block:"center"});el.style.outline="2px solid var(--accent)";setTimeout(()=>el.style.outline="",1600)}},50)}
+
+/* ---------- tabs ---------- */
+function showTab(t){tab=t;$("#gsearch").value="";$("#view-search").hidden=true;
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  document.querySelectorAll("section[data-panel]").forEach(s=>s.hidden=s.dataset.panel!==t);
+  try{localStorage.setItem("haiolog:tab",t)}catch(e){}}
+$("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
+
+/* ---------- selects ---------- */
+const domOpts=DOMAINS.map(d=>`<option value="${d[0]}">${esc(d[1])}${d[2]?" ★":""}</option>`).join("");
+["#c-domain","#v-domain","#d-domain"].forEach(s=>$(s).innerHTML=domOpts);
+$("#c-domain").innerHTML=`<option value="">— kies —</option>`+domOpts;
+["#cq-domain","#vq-domain"].forEach(s=>$(s).innerHTML+=domOpts);
+$("#vq-status").innerHTML+=STATUSES.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join("");
+$("#c-date").value=today();$("#v-date").value=today();
+$("#c-conf").innerHTML=CONF.map(([n,l])=>`<input type="radio" name="conf" id="conf${n}" value="${n}" ${n===3?"checked":""}><label for="conf${n}" style="--sc:${confColor(n)}">${n}<span>${l}</span></label>`).join("");
+
+/* ================= LEERGESPREK ================= */
+function renderGesprek(){
+  const ag=K("vraag").filter(x=>x.status==="agenda").sort(byDate);
+  $("#c-agenda").textContent=ag.length;
+  let h=ag.length?ag.map(x=>`<div class="agenda-item" data-id="${x.id}"><div class="body"><div style="font-weight:700">${esc(x.topic)}</div>
+      ${x.vraag?`<div class="status" style="font-size:13px">${esc(x.vraag)}</div>`:""}${srcPill(x)}</div>
+      <div class="acts"><button class="btn small ghost" data-act="vset" data-v="besproken">Besproken</button><button class="btn small ghost" data-act="vset" data-v="open">Eraf</button></div></div>`).join("")
+    :`<p class="empty">Nog niets op de agenda.</p>`;
+  const cand=[...K("vraag").filter(x=>x.status==="open"||x.status==="opvolgen").map(x=>({t:"vraag",x})),
+    ...K("consult").filter(x=>x.status!=="done"&&(+x.conf||3)<=2&&!linkedVraag(x.id)).map(x=>({t:"consult",x}))]
+    .sort((a,b)=>byDate(a.x,b.x)).slice(0,6);
+  if(cand.length)h+=`<h3 style="margin-top:14px">Kandidaten</h3>`+cand.map(({t,x})=>`<div class="agenda-item" data-id="${x.id}"><div class="body">${esc(x.topic)}
+      <span class="pill ${DMAP[x.domain]?.focus?"focus":""}">${esc(dl(x.domain))}</span>${t==="consult"?` <span class="pill">consult · ${x.conf}/5</span>`:""}${x.status==="opvolgen"?` <span class="pill open">opvolgen</span>`:""}</div>
+      <div class="acts"><button class="btn small" data-act="${t==="consult"?"c2ag":"vset"}" data-v="agenda">+ Agenda</button></div></div>`).join("");
+  $("#agenda").innerHTML=h;
+  $("#g-bespr").placeholder=ag.map(x=>"• "+x.topic).join("\n");
+  const g=K("gesprek").sort(byDate);
+  $("#gesprekken").innerHTML=g.length?g.map(x=>`<div class="card" data-id="${x.id}" style="--sc:var(--s-done)">
+    <div class="meta"><span>${fmt(x.date)}</span><span class="tools"><button data-act="delges">Verwijder</button></span></div>
+    <div class="gfield"><span class="k">Besproken</span><p>${esc(x.besproken||"—")}</p></div>
+    <div class="gfield"><span class="k">Advies / feedback</span><p>${esc(x.advies||"—")}</p></div>
+    <div class="gfield"><span class="k">Mijn actie</span><p>${esc(x.actie||"—")}</p></div></div>`).join("")
+    :`<p class="empty">Nog geen gesprekken vastgelegd.</p>`;
+}
+$("#agenda").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const id=b.closest("[data-id]").dataset.id;
+  if(b.dataset.act==="vset")safe(()=>store.update(id,{status:b.dataset.v}));
+  if(b.dataset.act==="c2ag")toAgenda({id});
+  if(b.dataset.act==="src"){const x=items.find(i=>i.id===b.dataset.src);if(x)goTo(x.kind==="consult"?"consult":"notes",x.id)}});
+$("#gesprekken").addEventListener("click",e=>{if(e.target.dataset.act!=="delges")return;const id=e.target.closest("[data-id]").dataset.id;if(sure(e.target))safe(()=>store.remove(id))});
+$("#gesForm").addEventListener("submit",async e=>{e.preventDefault();
+  const ag=K("vraag").filter(x=>x.status==="agenda");
+  const d={kind:"gesprek",date:$("#g-date").value||today(),besproken:$("#g-bespr").value.trim()||ag.map(x=>"• "+x.topic).join("\n"),advies:$("#g-advies").value.trim(),actie:$("#g-actie").value.trim(),created:Date.now()};
+  if(!d.besproken&&!d.advies&&!d.actie)return;
+  await safe(async()=>{await store.add(d);for(const x of ag)await store.update(x.id,{status:"besproken"});
+    if($("#g-mkvraag").checked&&d.actie)await store.add({kind:"vraag",topic:d.actie.split("\n")[0].slice(0,120),kern:d.advies,vraag:"",domain:"overig",date:d.date,status:"opvolgen",created:Date.now()})},"Verslag opgeslagen");
+  ["#g-bespr","#g-advies","#g-actie"].forEach(s=>$(s).value="");$("#g-mkvraag").checked=false;
+});
+
+/* ================= CONSULTEN ================= */
+function consultCard(x){
+  const lv=linkedVraag(x.id);
+  return `<details class="card" data-id="${x.id}" style="--sc:${confColor(x.conf)}">
+  <summary><div>
+    <div class="meta"><span>${fmt(x.date)}</span><span>${esc(x.type)}</span><span>${esc(dl(x.domain))}</span>${DMAP[x.domain]?.focus?'<span class="pill focus">focus</span>':""}</div>
+    <div class="title">${esc(x.topic)}</div>${x.q?`<div class="q">${esc(x.q)}</div>`:""}</div>
+    <div class="side"><span class="conf">${x.conf}/5</span><span class="pill ${x.status==="done"?"done":"open"}">${x.status==="done"?"uitgezocht":"open"}</span>
+      ${x.overtime?'<span class="pill">uitgelopen</span>':""}${lv?`<span class="pill" style="border-color:var(${st(lv.status)[2]});color:var(${st(lv.status)[2]})">leergesprek: ${st(lv.status)[1].toLowerCase()}</span>`:""}</div>
+  </summary>
+  <div class="body">
+    ${x.src?`<p><span class="k">Uitzoeken in</span>${esc(x.src)}</p>`:""}
+    ${x.supervisor?`<p><span class="k">Overleg</span>Besproken met opleider</p>`:""}
+    <label>Wat heb ik geleerd?<textarea data-learn>${esc(x.learned||"")}</textarea></label>
+    <div class="row tight" style="align-items:center">
+      <button class="btn small" data-act="save">${x.status==="done"?"Bijwerken":"Opslaan & uitgezocht"}</button>
+      ${x.status==="done"?`<button class="btn ghost small" data-act="reopen">Weer open</button>`:""}
+      ${lv&&lv.status==="agenda"?"":`<button class="btn ghost small" data-act="toag">→ Leergesprek</button>`}
+      <button class="btn ghost small" data-act="totodo">→ To-do</button>
+      <button class="btn danger small" data-act="del">Verwijderen</button>
+    </div>
+  </div></details>`;
+}
+function renderConsult(){
+  const all=K("consult");$("#c-consult").textContent=all.length;
+  const q=$("#cq").value.toLowerCase(),dm=$("#cq-domain").value,s=$("#cq-status").value;
+  const open=new Set([...document.querySelectorAll("#consultList details[open]")].map(d=>d.dataset.id));
+  const list=all.filter(x=>(!dm||x.domain===dm)&&(!s||x.status===s)&&(!q||[x.topic,x.q,x.src,x.learned].join(" ").toLowerCase().includes(q))).sort(byDate);
+  $("#consultList").innerHTML=list.length?list.map(consultCard).join(""):`<p class="empty">${all.length?"Geen leermomenten voor dit filter.":"Nog geen consulten gelogd."}</p>`;
+  open.forEach(id=>{const el=document.querySelector(`#consultList details[data-id="${CSS.escape(id)}"]`);if(el)el.open=true});
+}
+["#cq","#cq-domain","#cq-status"].forEach(s=>$(s).addEventListener("input",renderConsult));
+$("#consultForm").addEventListener("submit",async e=>{e.preventDefault();
+  const d={kind:"consult",date:$("#c-date").value||today(),type:$("#c-type").value,domain:$("#c-domain").value,topic:$("#c-topic").value.trim(),
+    q:$("#c-q").value.trim(),src:$("#c-src").value.trim(),conf:+(document.querySelector("input[name=conf]:checked")?.value||3),
+    overtime:$("#c-over").checked,supervisor:$("#c-sup").checked,status:($("#c-q").value.trim()||$("#c-src").value.trim())?"open":"done",learned:"",created:Date.now()};
+  if(!d.domain||!d.topic){toast("Vul domein en onderwerp in");return}
+  const lg=$("#c-lg").checked;
+  const id=await safe(()=>store.add(d),"Opgeslagen");
+  if(id&&lg)await safe(()=>store.add({kind:"vraag",topic:d.topic,domain:d.domain,kern:"",vraag:d.q,date:d.date,status:"agenda",source:{kind:"consult",id},created:Date.now()}));
+  ["#c-topic","#c-q","#c-src"].forEach(s=>$(s).value="");["#c-over","#c-sup","#c-lg"].forEach(s=>$(s).checked=false);$("#conf3").checked=true;$("#c-topic").focus();
+});
+$("#consultList").addEventListener("click",async e=>{const b=e.target.closest("button[data-act]");if(!b)return;e.preventDefault();
+  const card=b.closest("details"),id=card.dataset.id;
+  if(b.dataset.act==="save")safe(()=>store.update(id,{learned:card.querySelector("[data-learn]").value.trim(),status:"done"}),"Uitgezocht ✓");
+  if(b.dataset.act==="reopen")safe(()=>store.update(id,{status:"open"}));
+  if(b.dataset.act==="toag")toAgenda({id});
+  if(b.dataset.act==="totodo"){const x=items.find(i=>i.id===id);if(x)toTodo({text:"Uitzoeken: "+(x.src||x.q||x.topic)+(x.src||x.q?" ("+x.topic+")":""),cat:"studie",source:{kind:"consult",id}})}
+  if(b.dataset.act==="del"&&sure(b))safe(()=>store.remove(id),"Verwijderd");
+});
+
+/* ================= NOTITIES ================= */
+function renderNotes(){
+  const notes=K("note"),T=topics();$("#c-notes").textContent=notes.length;
+  const counts={};notes.forEach(n=>{const k=topicById(n.topicId)?n.topicId:"none";counts[k]=(counts[k]||0)+1});
+  const list=[{id:"all",name:"Alle notities",n:notes.length},...T.map(t=>({...t,n:counts[t.id]||0}))];
+  if(counts.none)list.push({id:"none",name:"Zonder onderwerp",n:counts.none});
+  if(noteFilter!=="all"&&noteFilter!=="none"&&!topicById(noteFilter))noteFilter="all";
+  $("#topics").innerHTML=list.map(t=>`<li><button class="topic" data-tid="${t.id}" aria-current="${noteFilter===t.id}" style="${t.color?`--tc:${t.color}`:""}"><span class="dot"></span><span>${esc(t.name)}</span><span class="n">${t.n}</span></button></li>`).join("");
+  const cur=$("#draftTopic").value;
+  $("#draftTopic").innerHTML=T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")+`<option value="">Zonder onderwerp</option>`;
+  const want=(noteFilter!=="all"&&noteFilter!=="none")?noteFilter:(cur||T[0]?.id||"");$("#draftTopic").value=topicById(want)?want:"";
+  const ft=topicById(noteFilter);
+  $("#notesHead").textContent=noteFilter==="all"?"Alle notities":noteFilter==="none"?"Zonder onderwerp":ft?.name||"";
+  $("#topicTools").innerHTML=ft?`<button data-act="rename">Hernoem</button><button data-act="deltopic">Verwijder onderwerp</button>`:"";
+  let ns=notes.filter(n=>noteFilter==="all"||(noteFilter==="none"?!topicById(n.topicId):n.topicId===noteFilter)).sort((a,b)=>b.created-a.created);
+  if(!ns.length){$("#noteList").innerHTML=`<p class="empty">Nog geen notities hier.</p>`;return}
+  let h="",last="";
+  for(const n of ns){const day=new Date(n.created).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});if(day!==last){h+=`<div class="day">${day}</div>`;last=day}
+    const tp=topicById(n.topicId),lv=linkedVraag(n.id);
+    if(editingNote===n.id){h+=`<div class="note" data-id="${n.id}" style="--tc:${tp?.color||"var(--line)"}"><textarea class="edittext" style="font:16.5px/1.6 var(--serif);min-height:110px">${esc(n.text)}</textarea>
+      <div class="row tight" style="margin-top:8px"><select class="edittopic">${topics().map(t=>`<option value="${t.id}" ${t.id===n.topicId?"selected":""}>${esc(t.name)}</option>`).join("")}<option value="" ${!tp?"selected":""}>Zonder onderwerp</option></select>
+      <button class="btn small" data-act="saveedit">Opslaan</button><button class="btn ghost small" data-act="canceledit">Annuleer</button></div></div>`;continue}
+    h+=`<div class="note" data-id="${n.id}" style="--tc:${tp?.color||"var(--line)"}"><div class="meta" style="display:flex;gap:8px;align-items:center;font:12px var(--mono);color:var(--muted);margin-bottom:4px;flex-wrap:wrap">
+      <span style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><span class="dot" style="--tc:${tp?.color||"var(--muted)"}"></span>${esc(tp?.name||"Zonder onderwerp")}</span>
+      <span>${new Date(n.created).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}</span>${lv?`<span class="pill" style="border-color:var(${st(lv.status)[2]});color:var(${st(lv.status)[2]})">leergesprek: ${st(lv.status)[1].toLowerCase()}</span>`:""}
+      <span class="tools">${lv&&lv.status==="agenda"?"":`<button data-act="toag">→ Leergesprek</button>`}<button data-act="edit">Bewerk</button><button data-act="copy">Kopieer</button><button data-act="del">Verwijder</button></span></div>
+      <div class="text">${esc(n.text)}</div></div>`}
+  $("#noteList").innerHTML=h;
+  const ta=$("#noteList .edittext");if(ta)ta.focus();
+}
+async function addNote(){const text=$("#draft").value.trim();if(!text)return;const now=Date.now();
+  await safe(()=>store.add({kind:"note",text,topicId:$("#draftTopic").value||null,created:now,updated:now}));$("#draft").value="";$("#draft").focus()}
+$("#noteSave").onclick=addNote;
+$("#draft").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();addNote()}});
+$("#topics").addEventListener("click",e=>{const b=e.target.closest(".topic");if(!b)return;noteFilter=b.dataset.tid;editingNote=null;renderNotes()});
+$("#topicForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#newTopic").value.trim();if(!name)return;
+  const t={id:rid(),name,color:TCOLORS[topics().length%TCOLORS.length]};
+  await safe(()=>store.set("meta-topics",{kind:"meta",list:[...topics(),t]}));$("#newTopic").value="";noteFilter=t.id;renderNotes()});
+$("#topicTools").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="renameIn"){e.preventDefault();$("#topicTools [data-act=renameok]").click()}});
+$("#topicTools").addEventListener("click",async e=>{const t=topicById(noteFilter);if(!t)return;
+  if(e.target.dataset.act==="rename"){$("#topicTools").innerHTML=`<input type="text" id="renameIn" value="${esc(t.name)}" maxlength="40" style="width:160px;padding:4px 8px;font-size:13px"><button data-act="renameok">OK</button>`;$("#renameIn").focus();$("#renameIn").select();return}
+  if(e.target.dataset.act==="renameok"){const n=$("#renameIn").value.trim();if(n)await safe(()=>store.set("meta-topics",{kind:"meta",list:topics().map(x=>x.id===t.id?{...x,name:n}:x)}));renderNotes();return}
+  if(e.target.dataset.act==="deltopic"&&sure(e.target)){await safe(()=>store.set("meta-topics",{kind:"meta",list:topics().filter(x=>x.id!==t.id)}));noteFilter="all";renderNotes()}});
+$("#noteList").addEventListener("click",async e=>{const act=e.target.dataset.act;if(!act)return;const card=e.target.closest(".note"),n=items.find(x=>x.id===card.dataset.id);if(!n)return;
+  if(act==="toag")toAgenda({id:n.id});
+  if(act==="edit"){editingNote=n.id;renderNotes()}
+  if(act==="canceledit"){editingNote=null;renderNotes()}
+  if(act==="saveedit"){const text=card.querySelector(".edittext").value.trim();if(!text)return;editingNote=null;await safe(()=>store.update(n.id,{text,topicId:card.querySelector(".edittopic").value||null,updated:Date.now()}))}
+  if(act==="del"&&sure(e.target))safe(()=>store.remove(n.id));
+  if(act==="copy"){try{await navigator.clipboard.writeText(n.text);toast("Gekopieerd")}catch(_){}}});
+
+/* ================= LEERVRAGEN ================= */
+function srcPill(x){if(!x.source)return"";const s=items.find(i=>i.id===x.source.id);if(!s)return"";
+  return ` <button class="pill link" data-act="src" data-src="${s.id}">uit ${s.kind==="consult"?"consult":"notitie"} ↗</button>`}
+function vraagCard(x){const s=st(x.status),d=DMAP[x.domain];
+  return `<div class="card" data-id="${x.id}" style="--sc:var(${s[2]})">
+    <div class="meta"><span>${fmt(x.date)}</span><span class="pill ${d?.focus?"focus":""}">${esc(dl(x.domain))}</span>${srcPill(x)}
+      <span class="tools"><select class="st" data-act="status" aria-label="Status">${STATUSES.map(o=>`<option value="${o[0]}" ${o[0]===x.status?"selected":""}>${o[1]}</option>`).join("")}</select><button data-act="totodo">→ To-do</button><button data-act="edit">Bewerk</button><button data-act="del">Verwijder</button></span></div>
+    <div class="title">${esc(x.topic)}</div>${x.kern?`<p class="kern">${esc(x.kern)}</p>`:""}${x.vraag?`<p class="qv">${esc(x.vraag)}</p>`:""}</div>`}
+function renderVragen(){
+  const all=K("vraag");$("#c-vragen").textContent=all.filter(x=>x.status!=="besproken").length;
+  const q=$("#vq").value.trim().toLowerCase(),fd=$("#vq-domain").value,fs=$("#vq-status").value;
+  let a=all.filter(x=>(!fd||x.domain===fd)&&(!fs||x.status===fs));
+  if(q){const t=q.split(/\s+/);a=a.filter(x=>{const h=[x.topic,x.kern,x.vraag,dl(x.domain)].join(" ").toLowerCase();return t.every(w=>h.includes(w))})}
+  $("#vraagList").innerHTML=a.length?a.sort(byDate).map(vraagCard).join(""):`<p class="empty">${all.length?"Niets gevonden.":"Nog geen leervragen."}</p>`;
+}
+["#vq","#vq-domain","#vq-status"].forEach(s=>$(s).addEventListener("input",renderVragen));
+$("#vraagForm").addEventListener("submit",async e=>{e.preventDefault();const topic=$("#v-topic").value.trim();if(!topic)return;
+  await safe(()=>store.add({kind:"vraag",date:$("#v-date").value||today(),topic,domain:$("#v-domain").value,kern:$("#v-kern").value.trim(),vraag:$("#v-vraag").value.trim(),status:$("#v-agenda").checked?"agenda":"open",created:Date.now()}),"Opgeslagen");
+  ["#v-topic","#v-kern","#v-vraag"].forEach(s=>$(s).value="");$("#v-agenda").checked=false});
+$("#vraagList").addEventListener("change",e=>{if(e.target.dataset.act!=="status")return;safe(()=>store.update(e.target.closest("[data-id]").dataset.id,{status:e.target.value}))});
+$("#vraagList").addEventListener("click",e=>{const act=e.target.dataset.act;if(!act||act==="status")return;
+  if(act==="src"){const x=items.find(i=>i.id===e.target.dataset.src);if(x)goTo(x.kind==="consult"?"consult":"notes",x.id);return}
+  const c=e.target.closest("[data-id]"),x=items.find(i=>i.id===c.dataset.id);if(!x)return;
+  if(act==="totodo")toTodo({text:"Uitzoeken: "+x.topic,cat:"studie",source:{kind:"vraag",id:x.id}});
+  if(act==="del"&&sure(e.target))safe(()=>store.remove(x.id));
+  if(act==="cancel")renderVragen();
+  if(act==="edit"){c.innerHTML=`<form class="entry"><label>Onderwerp<input type="text" name="topic" value="${esc(x.topic)}"></label>
+      <div class="row"><label>Datum<input type="date" name="date" value="${esc(x.date)}"></label><label>Domein<select name="domain">${DOMAINS.map(d=>`<option value="${d[0]}" ${d[0]===x.domain?"selected":""}>${esc(d[1])}</option>`).join("")}</select></label></div>
+      <label>Kernpunt<textarea name="kern">${esc(x.kern)}</textarea></label><label>Vraag voor leergesprek<textarea name="vraag">${esc(x.vraag)}</textarea></label>
+      <div class="row tight"><button class="btn small" type="submit">Opslaan</button><button class="btn ghost small" type="button" data-act="cancel">Annuleer</button></div></form>`;
+    c.querySelector("form").onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);safe(()=>store.update(x.id,{topic:f.get("topic").trim(),date:f.get("date"),domain:f.get("domain"),kern:f.get("kern").trim(),vraag:f.get("vraag").trim()}),"Bijgewerkt")}}});
+
+/* ================= LEERDOELEN ================= */
+function renderDoelen(){
+  const G=K("goal");$("#c-doelen").textContent=G.filter(g=>g.status!=="done").length;
+  const list=[...G].sort((a,b)=>(a.status==="done")-(b.status==="done")||(a.due||"9").localeCompare(b.due||"9"));
+  $("#goals").innerHTML=list.length?list.map(g=>`<article class="goal${g.status==="done"?" done":""}" data-id="${g.id}">
+    <div class="section-head" style="margin:0"><div><div class="status">${esc(dl(g.domain))}${g.due?" · evalueren "+fmt(g.due):""}</div><h3>${esc(g.title)}</h3></div>
+    <span class="pill ${g.status==="done"?"done":"open"}">${g.status==="done"?"behaald":"actief"}</span></div>
+    ${g.smart?`<p style="margin:0">${esc(g.smart)}</p>`:""}
+    ${(g.actions||[]).length?`<ul>${g.actions.map((a,i)=>`<li class="${a.done?"checked":""}"><label style="flex:1"><input type="checkbox" data-i="${i}" ${a.done?"checked":""}> ${esc(a.text)}</label>${a.done?"":`<button class="pill link" data-gtodo="${i}">→ to-do</button>`}</li>`).join("")}</ul>`:""}
+    ${g.sources?`<div class="status">Bronnen: ${esc(g.sources)}</div>`:""}
+    <div class="row tight"><button class="btn ghost small" data-gact="${g.status==="done"?"reopen":"done"}">${g.status==="done"?"Weer actief":"Markeer behaald"}</button><button class="btn ghost small" data-gact="toag">→ Leergesprek</button><button class="btn danger small" data-gact="del">Verwijderen</button></div></article>`).join("")
+    :`<p class="empty">Nog geen leerdoelen. Kies er een uit Overzicht, laat Claude er een paar voorstellen, of voeg er zelf een toe.</p>`;
+}
+$("#goals").addEventListener("change",e=>{const c=e.target.closest("input[data-i]");if(!c)return;const g=items.find(x=>x.id===c.closest("[data-id]").dataset.id);if(!g)return;
+  safe(()=>store.update(g.id,{actions:(g.actions||[]).map((a,i)=>i===+c.dataset.i?{...a,done:c.checked}:a)}))});
+$("#goals").addEventListener("click",e=>{const tb=e.target.closest("[data-gtodo]");
+  if(tb){const g=items.find(x=>x.id===tb.closest("[data-id]").dataset.id);const i=+tb.dataset.gtodo;if(g)toTodo({text:g.actions[i].text,cat:"opleiding",source:{kind:"goal",id:g.id,i}});return}
+  const b=e.target.closest("[data-gact]");if(!b)return;const g=items.find(x=>x.id===b.closest("[data-id]").dataset.id);if(!g)return;
+  if(b.dataset.gact==="done")safe(()=>store.update(g.id,{status:"done"}),"Leerdoel behaald ✓");
+  if(b.dataset.gact==="reopen")safe(()=>store.update(g.id,{status:"active"}));
+  if(b.dataset.gact==="del"&&sure(b))safe(()=>store.remove(g.id));
+  if(b.dataset.gact==="toag")safe(()=>store.add({kind:"vraag",topic:"Leerdoel: "+g.title,domain:g.domain,kern:g.smart||"",vraag:"Hoe sta ik ervoor met dit leerdoel?",date:today(),status:"agenda",created:Date.now()}),"Op de agenda gezet")});
+$("#goalForm").addEventListener("submit",async e=>{e.preventDefault();const t=$("#d-title").value.trim();if(!t)return;
+  await safe(()=>store.add({kind:"goal",title:t,domain:$("#d-domain").value,smart:$("#d-smart").value.trim(),actions:$("#d-actions").value.split("\n").map(s=>s.trim()).filter(Boolean).map(text=>({text,done:false})),due:$("#d-date").value,sources:"",status:"active",created:Date.now()}),"Leerdoel opgeslagen");
+  e.target.reset()});
+$("#copyPop").addEventListener("click",async()=>{const act=K("goal").filter(g=>g.status!=="done");if(!act.length){toast("Geen actieve leerdoelen");return}
+  const txt=act.map((g,i)=>`${i+1}. ${g.title} (${dl(g.domain)})\n${g.smart||""}\nActies:\n${(g.actions||[]).map(a=>`- [${a.done?"x":" "}] ${a.text}`).join("\n")}${g.due?`\nEvaluatie: ${fmt(g.due)}`:""}${g.sources?`\nBronnen: ${g.sources}`:""}`).join("\n\n");
+  try{await navigator.clipboard.writeText(txt);toast("Gekopieerd — plak in je POP")}catch(_){toast("Kopiëren lukt hier niet")}});
+
+let aiSugg=[];
+$("#aiBtn").addEventListener("click",async()=>{if(!sample)return;
+  const cs=K("consult").filter(x=>x.status!=="done"||x.conf<=2).slice(-40),vs=K("vraag").filter(x=>x.status!=="besproken").slice(-30);
+  if(cs.length+vs.length<2){toast("Log eerst minimaal 2 open leervragen");return}
+  const btn=$("#aiBtn");btn.disabled=true;$("#aiOut").innerHTML=`<p class="status">Denkt na… (20–60 s)</p>`;
+  const lines=[...cs.map(x=>`- CONSULT [${dl(x.domain)}] ${x.topic} | lastig: ${x.q||"-"} | zekerheid ${x.conf}/5${x.overtime?" | uitgelopen":""}`),
+    ...vs.map(x=>`- LEERVRAAG [${dl(x.domain)}] ${x.topic} | ${x.kern||""} | vraag: ${x.vraag||"-"}`)].join("\n");
+  const prompt=`Je helpt een Nederlandse huisarts in opleiding (haio; achtergrond 2 jaar psychiatrie; zwakke plekken: acute en interne geneeskunde; doel: consulten van 20 naar 15 minuten en meer zelfstandigheid).
+Stel 3 tot 4 concrete SMART-leerdoelen voor die het meeste opleveren op basis van onderstaande consulten en leervragen. Baseer je op NHG-standaarden, Farmacotherapeutisch Kompas, Thuisarts.nl en het Acute Boekje; noem de relevante standaard(en) bij naam. Geef per leerdoel 2–4 praktische acties die in een drukke werkweek passen. Schrijf in het Nederlands.
+
+${lines}
+
+Antwoord met alleen een JSON-array van objecten: {"title": string, "domain": één van [${DOMAINS.map(d=>d[0]).join(", ")}], "smart": string, "why": string, "actions": [string], "sources": string, "weeks": number}.`;
+  try{const res=await sample.json(prompt,{modelTier:"default"});aiSugg=Array.isArray(res)?res.filter(r=>r&&r.title):[];
+    $("#aiOut").innerHTML=aiSugg.length?aiSugg.map((s,i)=>`<div class="sugg"><strong>${esc(s.title)}</strong><p>${esc(s.smart)}</p><p class="status">${esc(s.why||"")}</p><p class="status">Bronnen: ${esc(s.sources||"")}</p><div><button class="btn small" data-take="${i}">Overnemen</button></div></div>`).join(""):`<p class="status">Geen bruikbare voorstellen. Probeer opnieuw.</p>`;
+  }catch(err){const c=err&&err.code;
+    if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c))$("#aiBox").hidden=true;
+    else $("#aiOut").innerHTML=`<p class="status">${c==="rate_limited"?"Even te veel verzoeken — probeer later opnieuw.":"Er ging iets mis — probeer opnieuw."}</p>`}
+  btn.disabled=false});
+$("#aiOut").addEventListener("click",async e=>{const b=e.target.closest("[data-take]");if(!b)return;const s=aiSugg[+b.dataset.take];if(!s)return;
+  const d=new Date();d.setDate(d.getDate()+7*(+s.weeks||6));
+  await safe(()=>store.add({kind:"goal",title:String(s.title),domain:DMAP[s.domain]?s.domain:"overig",smart:String(s.smart||""),actions:(Array.isArray(s.actions)?s.actions:[]).map(t=>({text:String(t),done:false})),sources:String(s.sources||""),due:iso(d),status:"active",created:Date.now()}),"Leerdoel toegevoegd");
+  b.replaceWith(Object.assign(document.createElement("span"),{className:"pill done",textContent:"overgenomen"}))});
+
+/* ================= VANDAAG ================= */
+const TCATS=[["praktijk","Praktijk","#0E8F7E"],["opleiding","Opleiding","#7A4FD0"],["leergesprek","Leergesprek","#C2367A"],["studie","Studie / NHG","#2D5BD8"],["sport","Sport","#E07A1F"],["prive","Privé","#D4A20C"],["rust","Rust / herstel","#3A8F3E"]];
+const tcat=k=>TCATS.find(c=>c[0]===k)||TCATS[5];
+$("#t-cat").innerHTML=TCATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
+function dayContext(s){const ev=K("event").filter(x=>x.date===s),td=K("todo").filter(x=>x.date===s);
+  return `${ev.length} blok${ev.length===1?"":"ken"} gepland · ${td.filter(x=>!x.done).length} to-do open`}
+function shiftDay(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)}
+function srcTodoPill(x){if(!x.source)return"";const s=items.find(i=>i.id===x.source.id);if(!s)return"";
+  const lab={consult:"consult",vraag:"leervraag",goal:"leerdoel",note:"notitie"}[s.kind]||s.kind;
+  return `<button class="pill link" data-act="tsrc" data-src="${s.id}">${lab} ↗</button>`}
+function todoRow(x,opts={}){const c=tcat(x.cat);
+  return `<div class="todo${x.done?" done":""}" data-id="${x.id}" style="--tc:${c[2]}">
+    <input type="checkbox" data-act="tcheck" ${x.done?"checked":""} aria-label="Afvinken">
+    <div class="t">${x.time?`<span class="ttime">${x.time}</span> `:""}${esc(x.text)}<div class="sub"><span class="chip" style="--tc:${c[2]}">${c[1]}</span>${opts.showDate?`<span>${fmt(x.date)}</span>`:""}${srcTodoPill(x)}</div></div>
+    <span class="tools">${opts.overdue?`<button data-act="ttoday">→ vandaag</button>`:`${x.done?"":`<button data-act="tplan">${x.time?"Tijd":"Inplannen"}</button><button data-act="ttomorrow">Morgen</button>`}`}<button data-act="tdel">×</button></span></div>`}
+function renderTodo(){
+  const day=todoDay||today(),T=K("todo");
+  const t=T.filter(x=>x.date===day).sort((a,b)=>(a.done-b.done)||((a.time||"99")).localeCompare(b.time||"99")||(a.created||0)-(b.created||0));
+  $("#c-todo").textContent=T.filter(x=>x.date===today()&&!x.done).length;
+  const isToday=day===today();
+  $("#dayTitle").textContent=isToday?"Vandaag":day===shiftDay(today(),1)?"Morgen":day===shiftDay(today(),-1)?"Gisteren":fmt(day);
+  $("#dayCtx").innerHTML=new Date(day+"T12:00:00").toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})+" · "+dayContext(day);
+  const done=t.filter(x=>x.done).length;$("#dayProg").style.width=t.length?(100*done/t.length)+"%":"0";
+  $("#fixedItems").innerHTML="";
+  renderEvents(day);
+  $("#todoList").innerHTML=t.length?t.map(x=>todoRow(x)).join(""):`<p class="empty">Nog niets gepland voor deze dag.</p>`;
+  const od=T.filter(x=>!x.done&&x.date<today()).sort(byDate);
+  $("#overdue").innerHTML=od.length?od.map(x=>todoRow(x,{overdue:true,showDate:true})).join("")+(od.length>1?`<button class="btn ghost small" id="allToday">Alles naar vandaag</button>`:""):`<p class="empty">Niets blijven liggen.</p>`;
+  const linked=new Set(T.filter(x=>!x.done&&x.source).map(x=>x.source.id+"|"+(x.source.i??"")));
+  const q=[
+    ...K("vraag").filter(x=>x.status==="opvolgen"||x.status==="open").slice(0,4).map(x=>({text:"Uitzoeken: "+x.topic,cat:"studie",source:{kind:"vraag",id:x.id}})),
+    ...K("consult").filter(x=>x.status!=="done"&&(x.src||x.q)).slice(0,4).map(x=>({text:"Uitzoeken: "+(x.src||x.q)+" ("+x.topic+")",cat:"studie",source:{kind:"consult",id:x.id}})),
+    ...K("goal").filter(g=>g.status!=="done").flatMap(g=>(g.actions||[]).map((a,i)=>({a,i,g}))).filter(o=>!o.a.done).slice(0,4).map(o=>({text:o.a.text,cat:"opleiding",source:{kind:"goal",id:o.g.id,i:o.i}}))
+  ].filter(o=>!linked.has(o.source.id+"|"+(o.source.i??"")));
+  window.__quick=q;
+  $("#quick").innerHTML=q.length?q.map((o,i)=>`<div class="agenda-item"><div class="body" style="font-size:14px">${esc(o.text)}</div><div class="acts"><button class="btn small ghost" data-q="${i}">+ Dag</button></div></div>`).join(""):`<p class="empty">Geen openstaande punten.</p>`;
+}
+/* ---------- agenda ---------- */
+$("#e-cat").innerHTML=TCATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
+function fixedEvents(){return[]}
+const tlabel=x=>x.start?(x.start+(x.end?"–"+x.end:"")):"hele dag";
+const HPX=46;
+const toMin=s=>{const[a,b]=(s||"0:0").split(":").map(Number);return a*60+b};
+const fromMin=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+function renderTimeline(day){
+  const ev=K("event").filter(x=>x.date===day);
+  const allDay=ev.filter(x=>!x.start);
+  const timed=ev.filter(x=>x.start).map(x=>({...x,s:toMin(x.start),e:x.end&&toMin(x.end)>toMin(x.start)?toMin(x.end):toMin(x.start)+60,type:"ev"}));
+  const tt=K("todo").filter(x=>x.date===day&&x.time).map(x=>({...x,title:x.text,s:toMin(x.time),e:toMin(x.time)+30,type:"todo"}));
+  const blocks=[...timed,...tt].sort((a,b)=>a.s-b.s||b.e-a.e);
+  let h0=7,h1=22;blocks.forEach(b=>{h0=Math.min(h0,Math.floor(b.s/60));h1=Math.max(h1,Math.ceil(b.e/60))});h1=Math.min(h1,24);
+  // kolommen bij overlap
+  const cols=[];blocks.forEach(b=>{let c=0;while(cols[c]&&cols[c]>b.s)c++;cols[c]=b.e;b.col=c});
+  blocks.forEach(b=>{b.ncol=1+Math.max(...blocks.filter(o=>o.s<b.e&&o.e>b.s).map(o=>o.col))});
+  $("#allDay").innerHTML=allDay.map(x=>{const c=tcat(x.cat);return `<button class="allday" data-eid="${x.id}" style="--tc:${c[2]}">${x.important?"★ ":""}${esc(x.title)} <span>hele dag</span></button>`}).join("");
+  let g="";for(let hr=h0;hr<h1;hr++)g+=`<div class="hour" data-h="${hr}" style="top:${(hr-h0)*HPX}px"><span>${String(hr).padStart(2,"0")}:00</span></div>`;
+  g+=blocks.map(b=>{const c=tcat(b.cat),top=(b.s/60-h0)*HPX,ht=Math.max(22,(b.e-b.s)/60*HPX-2),w=100/b.ncol;
+    return `<div class="blk ${b.type}${b.done?" done":""}" ${b.type==="ev"?`data-eid="${b.id}"`:`data-tid="${b.id}"`} style="--tc:${c[2]};top:${top}px;height:${ht}px;left:calc(54px + (100% - 58px) * ${b.col*w/100});width:calc((100% - 58px) * ${w/100} - 3px)">
+      ${b.type==="todo"?`<input type="checkbox" data-act="blkcheck" ${b.done?"checked":""} aria-label="Afvinken">`:""}<b>${b.important?"★ ":""}${esc(b.title)}</b><span>${fromMin(b.s)}${b.type==="ev"?"–"+fromMin(b.e):""}</span></div>`}).join("");
+  if(day===today()){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=h0*60&&m<h1*60)g+=`<div class="now" style="top:${(m/60-h0)*HPX}px"></div>`}
+  const tl=$("#timeline");tl.style.height=(h1-h0)*HPX+"px";tl.innerHTML=g;
+}
+$("#timeline").addEventListener("click",async e=>{
+  const cb=e.target.closest("[data-act=blkcheck]");if(cb){const x=items.find(i=>i.id===cb.closest("[data-tid]").dataset.tid);if(x)await safe(()=>store.update(x.id,{done:cb.checked,doneAt:cb.checked?Date.now():null}));return}
+  const b=e.target.closest(".blk");
+  if(b&&b.dataset.eid){const x=items.find(i=>i.id===b.dataset.eid);if(x)openEvForm(x);return}
+  if(b&&b.dataset.tid){const el=document.querySelector(`#todoList [data-id="${CSS.escape(b.dataset.tid)}"]`);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.style.outline="2px solid var(--accent)";setTimeout(()=>el.style.outline="",1400)}return}
+  const hr=e.target.closest(".hour");if(hr){const H=+hr.dataset.h;openEvForm(null,{start:fromMin(H*60),end:fromMin(H*60+60)})}});
+$("#allDay").addEventListener("click",e=>{const b=e.target.closest("[data-eid]");if(!b)return;const x=items.find(i=>i.id===b.dataset.eid);if(x)openEvForm(x)});
+$("#copyPrev").addEventListener("click",async()=>{const day=todoDay||today(),prev=shiftDay(day,-7),src=K("event").filter(x=>x.date===prev);
+  if(!src.length){toast("Vorige week op deze dag stond niets");return}
+  const have=new Set(K("event").filter(x=>x.date===day).map(x=>x.title+"|"+x.start));
+  const add=src.filter(x=>!have.has(x.title+"|"+x.start));if(!add.length){toast("Staat er al in");return}
+  await safe(async()=>{for(const x of add){const{id,series,...rest}=x;await store.add({...rest,date:day,created:Date.now()})}},add.length+" blok"+(add.length===1?"":"ken")+" overgenomen")});
+
+function renderEvents(day){renderTimeline(day);
+  const own=K("event").filter(x=>x.date===day);
+  const all=[...fixedEvents(day),...own].sort((a,b)=>(a.start||"00:00").localeCompare(b.start||"00:00")||(a.vast?-1:1));
+  const now=new Date(),isToday=day===today(),hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  $("#evList").innerHTML=all.length?all.map(x=>{const c=tcat(x.cat),nu=isToday&&x.start&&x.start<=hm&&(x.end||x.start)>hm&&!x.vast;
+    return `<div class="ev${x.vast?" vast":""}${nu?" nu":""}" ${x.id?`data-eid="${x.id}"`:""} style="--tc:${c[2]}"><span class="time">${tlabel(x)}</span>
+      <div><div class="ttl">${x.important?'<span class="star">★ </span>':""}${esc(x.title)}${x.lg?` <button class="pill link" data-act="golg">agenda ↗</button>`:""}</div>${x.note?`<div class="nt">${esc(x.note)}</div>`:""}</div>
+      <span class="tools">${x.id?`<button data-act="evedit">Bewerk</button>`:""}</span></div>`}).join(""):`<p class="empty" style="padding:8px">Geen afspraken.</p>`;
+  // komend
+  const end=shiftDay(today(),14);
+  const up=K("event").filter(x=>x.date>=today()&&x.date<=end).sort((a,b)=>(b.important?1:0)-(a.important?1:0)||(a.date+(a.start||"")).localeCompare(b.date+(b.start||"")));
+  const imp=up.filter(x=>x.important),rest=up.filter(x=>!x.important);
+  const row=x=>{const dd=Math.round((new Date(x.date+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5);
+    return `<button class="up${x.important?" imp":""}" data-day="${x.date}"><span class="d"><b>${dd===0?"vandaag":dd===1?"morgen":"over "+dd+" d"}</b>${fmt(x.date)}</span><span class="ttl">${x.important?"★ ":""}${esc(x.title)}${x.start?` <span class="status">${x.start}</span>`:""}</span></button>`};
+  $("#upcoming").innerHTML=up.length?imp.map(row).join("")+(imp.length&&rest.length?`<div style="height:8px"></div>`:"")+rest.slice(0,10).map(row).join(""):`<p class="empty">Niets gepland. Zet belangrijke dingen (toetsen, deadlines, wedstrijden) hier zodat ze je niet overvallen.</p>`;
+}
+function openEvForm(x,pre={}){const f=$("#evForm");f.hidden=false;
+  $("#e-id").value=x?.id||"";$("#e-title").value=x?.title||"";$("#e-date").value=x?.date||todoDay||today();
+  $("#e-start").value=x?.start||pre.start||"";$("#e-end").value=x?.end||pre.end||"";$("#e-cat").value=x?.cat||"prive";$("#e-note").value=x?.note||"";
+  $("#e-imp").checked=!!x?.important;f.scrollIntoView({behavior:"smooth",block:"nearest"});$("#e-rep").value="0";$("#e-rep").closest("label").hidden=!!x;$("#e-del").hidden=!x;$("#e-title").focus()}
+function closeEvForm(){$("#evForm").hidden=true;$("#evForm").reset()}
+$("#evToggle").onclick=()=>$("#evForm").hidden?openEvForm():closeEvForm();
+$("#e-cancel").onclick=closeEvForm;
+$("#e-del").onclick=async()=>{const id=$("#e-id").value;if(id&&sure($("#e-del"))){await safe(()=>store.remove(id),"Verwijderd");closeEvForm()}};
+$("#evForm").addEventListener("submit",async e=>{e.preventDefault();
+  const d={title:$("#e-title").value.trim(),date:$("#e-date").value,start:$("#e-start").value,end:$("#e-end").value,cat:$("#e-cat").value,note:$("#e-note").value.trim(),important:$("#e-imp").checked};
+  if(!d.title||!d.date)return;const id=$("#e-id").value;
+  if(id)await safe(()=>store.update(id,d),"Bijgewerkt");
+  else{const n=+$("#e-rep").value||1,series=n>1?rid():null;
+    await safe(async()=>{for(let i=0;i<n;i++)await store.add({kind:"event",...d,date:shiftDay(d.date,7*i),series,created:Date.now()})},n>1?`${n} afspraken gepland`:"Afspraak opgeslagen")}
+  if(d.date!==(todoDay||today()))todoDay=d.date===today()?null:d.date;
+  closeEvForm();renderTodo()});
+$("#evList").addEventListener("click",e=>{const act=e.target.dataset.act;
+  if(act==="golg"){showTab("gesprek");return}
+  if(act==="evedit"){const x=items.find(i=>i.id===e.target.closest("[data-eid]").dataset.eid);if(x)openEvForm(x)}});
+$("#upcoming").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;todoDay=b.dataset.day===today()?null:b.dataset.day;renderTodo()});
+
+async function addTodo(d){return safe(()=>store.add({kind:"todo",done:false,created:Date.now(),date:todoDay||today(),...d}))}
+$("#todoForm").addEventListener("submit",async e=>{e.preventDefault();const text=$("#t-text").value.trim();if(!text)return;
+  await addTodo({text,cat:$("#t-cat").value,time:$("#t-time").value||""});$("#t-text").value="";$("#t-time").value="";$("#t-text").focus()});
+$("#dPrev").onclick=()=>{todoDay=shiftDay(todoDay||today(),-1);renderTodo()};
+$("#dNext").onclick=()=>{todoDay=shiftDay(todoDay||today(),1);renderTodo()};
+$("#dToday").onclick=()=>{todoDay=null;renderTodo()};
+$("#quick").addEventListener("click",async e=>{const b=e.target.closest("[data-q]");if(!b)return;const o=window.__quick[+b.dataset.q];if(o)await addTodo(o)});
+async function todoAct(e){
+  if(e.target.id==="allToday"){for(const x of K("todo").filter(x=>!x.done&&x.date<today()))await safe(()=>store.update(x.id,{date:today()}));return}
+  const act=e.target.dataset.act;if(!act)return;
+  if(act==="tsrc"){const s=items.find(i=>i.id===e.target.dataset.src);if(s)goTo({consult:"consult",vraag:"vragen",goal:"doelen",note:"notes"}[s.kind],s.id);return}
+  const x=items.find(i=>i.id===e.target.closest("[data-id]").dataset.id);if(!x)return;
+  if(act==="tcheck"){const done=e.target.checked;await safe(()=>store.update(x.id,{done,doneAt:done?Date.now():null}));
+    if(done&&x.source&&x.source.kind==="goal"&&x.source.i!=null){const g=items.find(i=>i.id===x.source.id);if(g)safe(()=>store.update(g.id,{actions:(g.actions||[]).map((a,i)=>i===x.source.i?{...a,done:true}:a)}))}}
+  if(act==="tplan"){const row=e.target.closest(".tools");row.innerHTML=`<input type="time" class="tplanin" value="${x.time||""}" style="width:110px;padding:3px 6px;font-size:13px"><button data-act="tplanok">OK</button>`;row.querySelector("input").focus();return}
+  if(act==="tplanok"){const v=e.target.closest(".tools").querySelector("input").value;await safe(()=>store.update(x.id,{time:v||""}),v?"Ingepland om "+v:"Tijd verwijderd");return}
+  if(act==="ttomorrow")safe(()=>store.update(x.id,{date:shiftDay(x.date,1)}),"Naar morgen");
+  if(act==="ttoday")safe(()=>store.update(x.id,{date:today()}));
+  if(act==="tdel")safe(()=>store.remove(x.id));
+}
+$("#todoList").addEventListener("click",todoAct);$("#overdue").addEventListener("click",todoAct);
+function toTodo(d){showTab("todo");todoDay=null;addTodo({...d,date:today()}).then(()=>toast("Op je to-do van vandaag"))}
+
+/* ================= OVERZICHT ================= */
+function weekStart(s){const x=new Date(s+"T12:00:00");x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)}
+function domStats(){const by={};
+  K("consult").forEach(x=>{const s=by[x.domain]=by[x.domain]||{c:0,sum:0,v:0,open:0,over:0};s.c++;s.sum+=+x.conf||3;if(x.status!=="done")s.open++;if(x.overtime)s.over++});
+  K("vraag").forEach(x=>{const s=by[x.domain]=by[x.domain]||{c:0,sum:0,v:0,open:0,over:0};s.v++;if(x.status==="open"||x.status==="agenda"||x.status==="opvolgen")s.open++});
+  return Object.entries(by).map(([k,s])=>{const avg=s.c?s.sum/s.c:null,f=DMAP[k]?.focus;return{k,label:dl(k),focus:f,...s,avg,prio:(s.c+s.v)*(5-(avg??2.5))*(f?1.5:1)}}).sort((a,b)=>b.prio-a.prio)}
+function renderOver(){
+  const C=K("consult"),V=K("vraag"),N=K("note"),ws=weekStart(today());
+  const avg=C.length?(C.reduce((a,x)=>a+(+x.conf||3),0)/C.length).toFixed(1):"–";
+  const pctOver=C.length?Math.round(100*C.filter(x=>x.overtime).length/C.length)+"%":"–";
+  $("#tiles").innerHTML=[[C.filter(x=>weekStart(x.date)===ws).length,"consulten deze week"],[C.filter(x=>x.status!=="done").length+V.filter(x=>x.status==="open"||x.status==="opvolgen").length,"open leervragen"],
+    [avg,"gem. zekerheid (1–5)"],[pctOver,"uitgelopen consulten"],[K("goal").filter(g=>g.status!=="done").length,"actieve leerdoelen"],[K("gesprek").length,"gesprekken vastgelegd"],[K("todo").filter(x=>x.done&&weekStart(x.date)===ws).length+"/"+K("todo").filter(x=>weekStart(x.date)===ws).length,"to-do's af deze week"]]
+    .map(([n,l])=>`<div class="tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const weeks=[],base=new Date(ws+"T12:00:00");
+  for(let i=7;i>=0;i--){const d=new Date(base);d.setDate(d.getDate()-7*i);const k=iso(d);
+    weeks.push({k,c:C.filter(x=>weekStart(x.date)===k).length,v:V.filter(x=>weekStart(x.date)===k).length,n:N.filter(x=>weekStart(iso(x.created))===k).length})}
+  const max=Math.max(1,...weeks.map(w=>w.c+w.v+w.n));
+  $("#weeks").innerHTML=weeks.map(w=>{const t=w.c+w.v+w.n,h=Math.round(66*t/max);
+    return `<div class="w"><b>${t}</b><div class="bar" style="height:${Math.max(2,h)}px">${t?`<i style="flex:${w.n};background:var(--c4)"></i><i style="flex:${w.v};background:var(--focus)"></i><i style="flex:${w.c};background:var(--accent)"></i>`:`<i style="flex:1;background:var(--sunk)"></i>`}</div><span>${w.k.slice(8,10)}/${w.k.slice(5,7)}</span></div>`}).join("");
+  const s=domStats();
+  $("#prio").innerHTML=s.length?s.slice(0,3).map(x=>`<div class="item"><div><div class="status">${x.c} consult · ${x.v} leervraag · ${x.open} open${x.avg!=null?` · zekerheid ${x.avg.toFixed(1)}`:""} ${x.focus?'<span class="pill focus">focus</span>':""}</div><strong>${esc(x.label)}</strong></div><button class="btn ghost small" data-mkgoal="${x.k}">Maak leerdoel</button></div>`).join("")
+    :`<p class="empty">Nog geen data.</p>`;
+  $("#domTable").innerHTML=`<thead><tr><th>Domein</th><th>Consulten</th><th>Zekerheid</th><th>Leervragen</th><th>Open</th><th>Uitgelopen</th></tr></thead><tbody>`+
+    (s.length?s.map(x=>`<tr><td>${esc(x.label)} ${x.focus?'<span class="pill focus">focus</span>':""}</td><td class="num">${x.c}</td>
+      <td>${x.avg!=null?`<div class="confbar" style="--sc:${confColor(x.avg)}"><div class="track"><i style="width:${(x.avg/5*100).toFixed(0)}%"></i></div><span class="num">${x.avg.toFixed(1)}</span></div>`:"–"}</td>
+      <td class="num">${x.v}</td><td class="num">${x.open}</td><td class="num">${x.over}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">Nog geen data.</td></tr>`)+`</tbody>`;
+}
+$("#prio").addEventListener("click",e=>{const b=e.target.closest("[data-mkgoal]");if(!b)return;const k=b.dataset.mkgoal;
+  const acts=[...K("consult").filter(x=>x.domain===k&&x.status!=="done").map(x=>x.src||x.q),...K("vraag").filter(x=>x.domain===k&&x.status!=="besproken").map(x=>x.vraag||x.topic)].filter(Boolean);
+  showTab("doelen");$("#d-domain").value=k;$("#d-title").value=dl(k);$("#d-actions").value=[...new Set(acts)].slice(0,5).join("\n");
+  const d=new Date();d.setDate(d.getDate()+42);$("#d-date").value=iso(d);$("#d-title").focus()});
+
+/* ================= GLOBAAL ZOEKEN ================= */
+function renderSearch(){
+  const q=$("#gsearch").value.trim();
+  if(!q){$("#view-search").hidden=true;document.querySelectorAll("section[data-panel]").forEach(s=>s.hidden=s.dataset.panel!==tab);return}
+  document.querySelectorAll("section[data-panel]").forEach(s=>s.hidden=true);$("#view-search").hidden=false;
+  const terms=q.toLowerCase().split(/\s+/);
+  const def={consult:["consult","Consult",x=>x.topic,x=>[x.q,x.learned,x.src].filter(Boolean).join(" · ")],
+    note:["notes","Notitie",x=>x.text.split("\n")[0],x=>x.text.split("\n").slice(1).join(" ")],
+    vraag:["vragen","Leervraag",x=>x.topic,x=>[x.kern,x.vraag].filter(Boolean).join(" · ")],
+    gesprek:["gesprek","Gesprek",x=>"Leergesprek "+fmt(x.date),x=>[x.besproken,x.advies,x.actie].filter(Boolean).join(" · ")],
+    goal:["doelen","Leerdoel",x=>x.title,x=>x.smart||""],
+    todo:["todo","To-do",x=>x.text,x=>tcat(x.cat)[1]+(x.done?" · afgevinkt":"")],
+    event:["todo","Afspraak",x=>x.title,x=>[fmt(x.date),x.start,x.note].filter(Boolean).join(" · ")]};
+  const hits=items.filter(x=>def[x.kind]).filter(x=>{const d=def[x.kind];const h=(d[2](x)+" "+d[3](x)+" "+(x.domain?dl(x.domain):"")+" "+(topicById(x.topicId)?.name||"")).toLowerCase();return terms.every(t=>h.includes(t))})
+    .sort((a,b)=>(b.created||0)-(a.created||0));
+  $("#searchHead").textContent=`${hits.length} resultaten voor "${q}"`;
+  $("#searchList").innerHTML=hits.length?hits.slice(0,60).map(x=>{const d=def[x.kind],sub=d[3](x);
+    return `<button class="hit" data-go="${d[0]}" data-id="${x.id}"><div class="meta"><span class="pill">${d[1]}</span><span>${x.date?fmt(x.date):new Date(x.created).toLocaleDateString("nl-NL")}</span></div>
+      <div style="font-weight:700">${hl(d[2](x),q)}</div>${sub?`<div class="status" style="font-size:13px">${hl(sub.slice(0,200),q)}</div>`:""}</button>`}).join(""):`<p class="empty">Niets gevonden.</p>`;
+}
+$("#gsearch").addEventListener("input",renderSearch);
+$("#searchList").addEventListener("click",e=>{const b=e.target.closest(".hit");if(!b)return;const x=items.find(i=>i.id===b.dataset.id);
+  if(x&&x.kind==="note"){noteFilter="all";editingNote=null}
+  if(x&&(x.kind==="todo"||x.kind==="event")){todoDay=x.date===today()?null:x.date;renderTodo()}goTo(b.dataset.go,b.dataset.id)});
+
+/* ================= START ================= */
+function renderAll(){renderNext();renderTodo();renderGesprek();renderConsult();renderNotes();renderVragen();renderDoelen();renderOver();if($("#gsearch").value.trim())renderSearch()}
+try{const t=localStorage.getItem("haiolog:tab");if(t&&document.querySelector(`section[data-panel="${t}"]`))showTab(t)}catch(e){}
+renderAll();
+/* ---------- Supabase-opslag ---------- */
+function sbStore(sb,uid){
+  const CK="haio:cache:"+uid,QK="haio:queue:"+uid;let map=new Map(),cb=()=>{},queue=[];
+  try{(JSON.parse(localStorage.getItem(CK))||[]).forEach(x=>map.set(x.id,x))}catch(e){}
+  try{queue=JSON.parse(localStorage.getItem(QK))||[]}catch(e){}
+  const saveQ=()=>{try{localStorage.setItem(QK,JSON.stringify(queue))}catch(e){}};
+  const emit=()=>{const a=[...map.values()];try{localStorage.setItem(CK,JSON.stringify(a))}catch(e){}cb(a);syncStatus()};
+  const applyLocal=op=>{if(op.op==="del")map.delete(op.id);else map.set(op.id,{...op.data,id:op.id})};
+  let online=true;
+  function syncStatus(){setStatus(queue.length?`◐ ${queue.length} wijziging${queue.length===1?"":"en"} wacht op sync`:online?"● Gesynchroniseerd":"○ Offline")}
+  let flushing=false;
+  async function flush(){if(flushing)return;flushing=true;
+    while(queue.length){const op=queue[0];
+      try{const r=op.op==="del"?await sb.from("items").delete().eq("user_id",uid).eq("id",op.id)
+          :await sb.from("items").upsert({user_id:uid,id:op.id,data:op.data,updated_at:new Date().toISOString()},{onConflict:"user_id,id"});
+        if(r.error)throw r.error;queue.shift();saveQ();online=true}
+      catch(err){online=false;break}}
+    flushing=false;syncStatus()}
+  async function pull(){const all=[];let from=0;
+    try{for(;;){const r=await sb.from("items").select("id,data").eq("user_id",uid).range(from,from+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)break;from+=1000}
+      map=new Map(all.map(x=>[x.id,{...x.data,id:x.id}]));queue.forEach(applyLocal);online=true;emit()}catch(e){online=false;syncStatus()}}
+  function write(op){const cur=op.op==="del"?null:op;applyLocal(op);emit();
+    queue=queue.filter(q=>q.id!==op.id);queue.push(cur||op);saveQ();flush()}
+  sb.channel("items-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"items",filter:"user_id=eq."+uid},p=>{
+    if(queue.some(q=>q.id===(p.new?.id||p.old?.id)))return;
+    if(p.eventType==="DELETE")map.delete(p.old.id);else map.set(p.new.id,{...p.new.data,id:p.new.id});emit()}).subscribe();
+  const refresh=()=>{if(document.visibilityState==="visible"){flush().then(pull)}};
+  document.addEventListener("visibilitychange",refresh);window.addEventListener("online",refresh);setInterval(refresh,60000);
+  return{subscribe(f){cb=f;f([...map.values()]);syncStatus();flush().then(pull)},
+    async add(d){const id=d.kind+"-"+rid();write({op:"up",id,data:d});return id},
+    async set(id,d){const{id:_,...rest}=d;write({op:"up",id,data:rest})},
+    async update(id,d){const{id:_,...cur}=map.get(id)||{};write({op:"up",id,data:{...cur,...d}})},
+    async remove(id){write({op:"del",id})},
+    async importAll(list){for(const x of list){const{id,...data}=x;if(!id)continue;applyLocal({op:"up",id,data});queue=queue.filter(q=>q.id!==id);queue.push({op:"up",id,data})}saveQ();emit();await flush()},
+    all:()=>[...map.values()]};
+}
+
+/* ---------- inloggen & koppeling ---------- */
+const CFGK="haio:cfg";
+function getCfg(){const c=window.HAIO_CONFIG||{};if(c.url&&c.key)return{...c,src:"config.js"};try{const s=JSON.parse(localStorage.getItem(CFGK));if(s&&s.url&&s.key)return{...s,src:"dit apparaat"}}catch(e){}return null}
+function showGate(which){$("#gate").hidden=false;$("#gateCfg").hidden=which!=="cfg";$("#gateLogin").hidden=which!=="login"}
+let sb=null;
+$("#cfgSave").onclick=()=>{const url=$("#cfgUrl").value.trim().replace(/\/+$/,""),key=$("#cfgKey").value.trim();
+  if(!/^https:\/\/.+\.supabase\.co$/.test(url)){$("#cfgErr").textContent="De URL moet eruitzien als https://xxxx.supabase.co";return}
+  if(key.length<20){$("#cfgErr").textContent="Deze key lijkt niet compleet";return}
+  try{localStorage.setItem(CFGK,JSON.stringify({url,key}))}catch(e){}location.reload()};
+async function doAuth(signup){const email=$("#lgEmail").value.trim(),password=$("#lgPw").value;$("#lgErr").textContent="";
+  if(!email||password.length<6){$("#lgErr").textContent="Vul je e-mail en een wachtwoord van minstens 6 tekens in";return}
+  const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  if(r.error){$("#lgErr").textContent=r.error.message.includes("Invalid login")?"E-mail of wachtwoord klopt niet":r.error.message.includes("not confirmed")?"Bevestig eerst je e-mail via de link in je inbox":r.error.message;return}
+  if(signup&&!r.data.session){$("#lgErr").style.color="var(--ok)";$("#lgErr").textContent="Account gemaakt. Klik op de bevestigingslink in je mail en log daarna hier in.";return}}
+$("#lgIn").onclick=()=>doAuth(false);$("#lgUp").onclick=()=>doAuth(true);
+$("#lgPw").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth(false)});
+$("#gearBtn").onclick=()=>{$("#sheet").hidden=false};
+$("#sheetClose").onclick=()=>{$("#sheet").hidden=true};
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("#sheet").hidden=true});
+$("#logout").onclick=async()=>{if(!sure($("#logout")))return;await sb.auth.signOut();location.reload()};
+$("#cfgReset").onclick=()=>{if(!sure($("#cfgReset")))return;try{localStorage.removeItem(CFGK)}catch(e){}location.reload()};
+$("#expBtn").onclick=()=>{const blob=new Blob([JSON.stringify({app:"haio-logboek",exported:today(),items},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`haio-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove()};
+$("#impFile").onchange=async e=>{const f=e.target.files[0];if(!f||!store)return;
+  try{const j=JSON.parse(await f.text());const list=Array.isArray(j)?j:j.items;if(!Array.isArray(list))throw 0;
+    await store.importAll(list);toast(`${list.length} items geïmporteerd`)}catch(err){toast("Dit bestand kan ik niet lezen")}e.target.value=""};
+
+(async()=>{
+  $("#aiBox").hidden=true;
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const cfg=getCfg();
+  if(!cfg){showGate("cfg");return}
+  if(!window.supabase){setStatus("○ Offline — kan geen verbinding maken");return}
+  sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  $("#cfgInfo").textContent="Gekoppeld aan "+cfg.url.replace("https://","")+" (via "+cfg.src+")";
+  let started=false;
+  const start=session=>{if(started||!session)return;started=true;$("#gate").hidden=true;
+    $("#acctInfo").textContent="Ingelogd als "+session.user.email;
+    store=sbStore(sb,session.user.id);store.subscribe(a=>{items=a;renderAll()})};
+  const{data}=await sb.auth.getSession();
+  if(data.session)start(data.session);else showGate("login");
+  sb.auth.onAuthStateChange((ev,session)=>{if(session)start(session)});
+})();
+})();
+</script>
+</body>
+</html>
